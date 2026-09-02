@@ -1,0 +1,169 @@
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --line: #262b36;
+  --text: #e6e8ee;
+  --muted: #8b93a7;
+  --low: #2f9e6b;
+  --medium: #c9911f;
+  --high: #d2513f;
+  --accent: #5b8def;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+h1 { font-size: 1.5rem; margin: 0 0 .35rem; }
+
+.caveat { color: var(--muted); margin: 0 0 2rem; font-size: .9rem; }
+
+form { display: flex; gap: .75rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; }
+
+input[type="file"] { color: var(--muted); }
+
+button {
+  background: #3b6ef5; color: #fff; border: 0; border-radius: 6px;
+  padding: .55rem 1.1rem; font-size: .95rem; cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.error { color: var(--high); }
+.muted { color: var(--muted); font-size: .875rem; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem;
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.card-head h2 { font-size: 1.05rem; margin: 0; word-break: break-all; }
+
+.band {
+  text-transform: uppercase; font-size: .75rem; letter-spacing: .06em;
+  padding: .3rem .6rem; border-radius: 999px; white-space: nowrap;
+}
+/* Verdict colours follow authenticity, not risk: green = clean, red = forged. */
+.band-likely_authentic { background: rgba(47,158,107,.16); color: var(--low); }
+.band-inconclusive { background: rgba(139,147,167,.16); color: var(--muted); }
+.band-likely_forged { background: rgba(210,81,63,.16); color: var(--high); }
+
+.meta { color: var(--muted); font-size: .82rem; margin: .4rem 0 1rem; }
+
+.module { border-top: 1px solid var(--line); padding-top: .9rem; margin-top: .9rem; }
+.module h3 {
+  font-size: .9rem; margin: 0 0 .5rem; display: flex; align-items: center; gap: .6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.status { font-size: .7rem; padding: .15rem .45rem; border-radius: 4px; background: var(--line); color: var(--muted); }
+.status-ok { color: var(--low); }
+.status-error, .status-timeout { color: var(--high); }
+.score { margin-left: auto; color: var(--muted); }
+
+.finding { border-left: 3px solid var(--line); padding: .1rem 0 .1rem .75rem; margin: .6rem 0; }
+.finding p { margin: .2rem 0 0; color: var(--muted); font-size: .875rem; }
+.sev-low { border-left-color: var(--low); }
+.sev-medium { border-left-color: var(--medium); }
+.sev-high { border-left-color: var(--high); }
+
+/* --- module weights ---------------------------------------------------- */
+.weights {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.weights-head h2 { margin: 0 0 .25rem; font-size: 1rem; }
+.weights-head p { margin: 0 0 1rem; font-size: .85rem; }
+
+.weights .row { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.weights .row span { min-width: 9rem; font-size: .9rem; }
+.weights select, .weights input[type="text"] {
+  background: var(--bg); color: inherit;
+  border: 1px solid var(--line); border-radius: 6px; padding: .4rem .5rem;
+}
+
+.weight-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr 3rem 3rem;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .6rem;
+}
+.weight-row label { font-size: .9rem; }
+
+/* Grid track: a tick every 0.05, so the snapping is visible rather than felt. */
+.weight-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.weight-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px 5%),
+    var(--panel);
+  border: 1px solid var(--line);
+}
+.weight-row input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px 5%),
+    var(--panel);
+  border: 1px solid var(--line);
+}
+.weight-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.weight-row input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+}
+.weight-row input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.weight-row input[type="range"]::-webkit-slider-thumb:active { background: var(--text); }
+
+/* Native datalist ticks would stack a second row under the track; the painted
+   grid above is the one that matters, so hide them. */
+.weight-row input[type="range"] + datalist,
+datalist#weight-ticks { display: none; }
+
+.weight-row .pct {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: .9rem;
+}
+.weight-row .pct.off { color: var(--muted); font-style: italic; }
+.weight-row .share {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.weights-total { font-size: .8rem; margin: .75rem 0 0; }
+
+.weights-actions { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+.notice { color: var(--low); font-size: .85rem; }
+
+.weights-used { font-size: .8rem; margin: .35rem 0 .75rem; }

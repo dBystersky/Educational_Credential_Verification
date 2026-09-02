@@ -1,0 +1,13 @@
+* text=auto
+
+# Must stay LF: make(1) and the container shells choke on CRLF.
+Makefile        text eol=lf
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+*.js            text eol=lf
+
+# Native tooling on Windows.
+*.ps1           text eol=crlf
+
+# Collapsed in review; still diffable.
+package-lock.json linguist-generated=true

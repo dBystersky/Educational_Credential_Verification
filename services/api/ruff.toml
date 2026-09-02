@@ -1,0 +1,13 @@
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# Line length is enforced by the formatter, not the linter: E501 fires on long
+# URLs and prose in docstrings that are clearer left alone.
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+# B008 is the FastAPI dependency-injection idiom (File(...), Form(...), Depends(...)),
+# not the mutable-default bug the rule is aimed at.
+"app/api/routes/*" = ["B008"]
