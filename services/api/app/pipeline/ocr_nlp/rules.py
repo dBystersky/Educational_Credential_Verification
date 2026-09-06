@@ -62,7 +62,8 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
             )
         )
 
-    if not fields.institutions:
+    has_institution_signal = bool(fields.institutions or fields.matched_institutions)
+    if not has_institution_signal:
         findings.append(
             _finding(
                 "NLP_MISSING_INSTITUTION",
@@ -87,13 +88,27 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 evidence={"marker": marker},
             )
         )
-        break  # one watermark finding is enough
+        break
+
+    for marker in fields.placeholder_markers:
+        findings.append(
+            _finding(
+                "NLP_PLACEHOLDER_TEXT",
+                "Placeholder / dummy text detected",
+                f"The phrase '{marker}' appears in the document. Real credentials "
+                "do not use lorem-ipsum or template filler for the degree title.",
+                Severity.HIGH,
+                0.9,
+                regions=regions_for_phrase(words, marker),
+                evidence={"marker": marker},
+            )
+        )
+        break
 
     year_now = current_utc_year()
     if fields.years:
         max_year = max(fields.years)
         if max_year > year_now + 1:
-            # Prefer regions for the year token
             regions = regions_for_phrase(words, str(max_year))
             findings.append(
                 _finding(
@@ -108,7 +123,6 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 )
             )
 
-    # Conflicting years far apart without an explicit multi-year program narrative
     if len(fields.years) >= 2:
         span = max(fields.years) - min(fields.years)
         if span > 10 and not fields.duration_years:
@@ -126,7 +140,6 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 )
             )
 
-    # Duration checks
     min_years = min_expected_duration_years(fields.degrees)
     for start, end in fields.duration_years:
         if end < start:
@@ -142,7 +155,6 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
             )
             continue
         length = end - start
-        # Allow same-year certificates; flag only clearly short bachelor/master/phd
         if length < min_years and min_years >= 1.0 and length < 1:
             findings.append(
                 _finding(
@@ -180,31 +192,62 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 )
             )
 
-    # Institution / mill matching
-    matched_any = False
+    # Diploma mills from full-text scan first (most reliable for OCR pages).
+    for mill_name in fields.matched_mills:
+        findings.append(
+            _finding(
+                "NLP_DIPLOMA_MILL",
+                "Institution matches a known diploma mill",
+                f"Document text matches known diploma-mill name '{mill_name}'.",
+                Severity.HIGH,
+                0.95,
+                regions=regions_for_phrase(words, mill_name),
+                evidence={"matched": mill_name},
+            )
+        )
+
+    matched_any = bool(fields.matched_institutions)
+    if matched_any:
+        findings.append(
+            _finding(
+                "NLP_INSTITUTION_MATCHED",
+                "Institution matched Australian reference list",
+                "Recognised issuer: " + ", ".join(fields.matched_institutions[:3]) + ".",
+                Severity.INFO,
+                0.85,
+                regions=regions_for_phrase(words, fields.matched_institutions[0]),
+                evidence={"matched": fields.matched_institutions},
+            )
+        )
+
     best_inst_score = 0.0
     best_inst_name: str | None = None
     best_query: str | None = None
 
     for inst in fields.institutions:
+        if inst in fields.matched_institutions:
+            matched_any = True
+            continue
+
         mill_name, mill_score = match_diploma_mill(inst)
         if mill_name and mill_score >= MILL_MATCH_THRESHOLD:
-            findings.append(
-                _finding(
-                    "NLP_DIPLOMA_MILL",
-                    "Institution matches a known diploma mill",
-                    f"'{inst}' closely matches known diploma-mill name "
-                    f"'{mill_name}' (similarity {mill_score:.0f}%).",
-                    Severity.HIGH,
-                    min(0.99, mill_score / 100.0),
-                    regions=regions_for_phrase(words, inst),
-                    evidence={
-                        "query": inst,
-                        "matched": mill_name,
-                        "score": mill_score,
-                    },
+            if not any(f.code == "NLP_DIPLOMA_MILL" for f in findings):
+                findings.append(
+                    _finding(
+                        "NLP_DIPLOMA_MILL",
+                        "Institution matches a known diploma mill",
+                        f"'{inst}' closely matches known diploma-mill name "
+                        f"'{mill_name}' (similarity {mill_score:.0f}%).",
+                        Severity.HIGH,
+                        min(0.99, mill_score / 100.0),
+                        regions=regions_for_phrase(words, inst),
+                        evidence={
+                            "query": inst,
+                            "matched": mill_name,
+                            "score": mill_score,
+                        },
+                    )
                 )
-            )
             continue
 
         ref_name, ref_score = match_institution(inst)
@@ -215,8 +258,13 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
         if ref_name and ref_score >= FUZZY_MATCH_THRESHOLD:
             matched_any = True
 
+    # Only complain about unmatched when we extracted a candidate but it is not
+    # on the AU list AND we did not already recognise a known issuer on the page.
+    regex_candidates = [
+        i for i in fields.institutions if i not in fields.matched_institutions
+    ]
     if (
-        fields.institutions
+        regex_candidates
         and not matched_any
         and not any(f.code == "NLP_DIPLOMA_MILL" for f in findings)
     ):
@@ -225,8 +273,8 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 "NLP_INSTITUTION_UNMATCHED",
                 "Institution not found in Australian reference list",
                 (
-                    f"Extracted institution '{best_query}' did not closely match "
-                    f"known Australian providers"
+                    f"Extracted institution '{best_query or regex_candidates[0]}' "
+                    f"did not closely match known Australian providers"
                     + (
                         f" (closest: '{best_inst_name}' at {best_inst_score:.0f}%)"
                         if best_inst_name
@@ -236,9 +284,9 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                 ),
                 Severity.LOW,
                 0.45,
-                regions=regions_for_phrase(words, best_query or ""),
+                regions=regions_for_phrase(words, best_query or regex_candidates[0]),
                 evidence={
-                    "query": best_query,
+                    "query": best_query or regex_candidates[0],
                     "closest": best_inst_name,
                     "score": best_inst_score,
                     "institutions": fields.institutions,
@@ -246,7 +294,7 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
             )
         )
 
-    if fields.degrees and (fields.dates or fields.years) and fields.institutions:
+    if fields.degrees and (fields.dates or fields.years) and has_institution_signal:
         soft_only = not any(
             f.severity in (Severity.HIGH, Severity.MEDIUM)
             or f.code
@@ -271,6 +319,7 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                         "degrees": fields.degrees,
                         "dates": fields.dates,
                         "institutions": fields.institutions,
+                        "matched_institutions": fields.matched_institutions,
                     },
                 )
             )

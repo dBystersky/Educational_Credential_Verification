@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -15,8 +17,8 @@ from app.pipeline.contracts import BoundingBox, DocumentContext
 logger = logging.getLogger(__name__)
 
 MAX_PAGES = 5
-# Render DPI for OCR; balance quality vs timeout.
-OCR_DPI = 150
+# Higher DPI recovers letter-spaced certificate headers that 150 DPI misses.
+OCR_DPI = 300
 
 
 @dataclass
@@ -38,18 +40,33 @@ def _tesseract_available() -> bool:
     return shutil.which("tesseract") is not None
 
 
-def _ocr_image(image: Image.Image, page_index: int) -> tuple[str, list[WordSpan]]:
-    """Run Tesseract on a PIL image; return full text and word boxes."""
+def _ocr_via_subprocess(image: Image.Image) -> str:
+    """Call the tesseract binary directly when pytesseract is unavailable."""
+    tesseract_exe = shutil.which("tesseract")
+    if not tesseract_exe:
+        return ""
     try:
-        import pytesseract
-    except ImportError:
-        logger.warning("pytesseract not installed; OCR unavailable")
-        return "", []
+        with tempfile.TemporaryDirectory() as td:
+            in_path = Path(td) / "page.png"
+            out_base = Path(td) / "out"
+            image.save(in_path, format="PNG")
+            subprocess.run(
+                [tesseract_exe, str(in_path), str(out_base), "--oem", "3", "--psm", "6"],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            txt_path = Path(str(out_base) + ".txt")
+            if txt_path.exists():
+                return txt_path.read_text(encoding="utf-8", errors="ignore").strip()
+    except Exception:
+        logger.exception("tesseract subprocess OCR failed")
+    return ""
 
-    if image.mode != "RGB":
-        image = image.convert("RGB")
 
-    data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT)
+def _words_from_tesseract_data(
+    data: dict, page_index: int
+) -> tuple[list[str], list[WordSpan]]:
     words: list[WordSpan] = []
     parts: list[str] = []
     n = len(data.get("text", []))
@@ -68,7 +85,6 @@ def _ocr_image(image: Image.Image, page_index: int) -> tuple[str, list[WordSpan]
         top = float(data["top"][i])
         width = float(data["width"][i])
         height = float(data["height"][i])
-        # image_to_data coords are pixels; approximate PDF points via DPI.
         scale = 72.0 / OCR_DPI
         words.append(
             WordSpan(
@@ -83,10 +99,59 @@ def _ocr_image(image: Image.Image, page_index: int) -> tuple[str, list[WordSpan]
             )
         )
         parts.append(token)
+    return parts, words
 
-    # Prefer block string for readability; fall back to joined tokens.
-    block = pytesseract.image_to_string(image).strip()
-    return (block or " ".join(parts)), words
+
+def _prepare_ocr_image(image: Image.Image) -> Image.Image:
+    """Contrast-boost greyscale — helps wide-tracked header text survive OCR."""
+    from PIL import ImageEnhance, ImageOps
+
+    if image.mode != "RGB":
+        image = image.convert("RGB")
+    gray = ImageOps.grayscale(image)
+    return ImageEnhance.Contrast(gray).enhance(2.0)
+
+
+def _ocr_image(image: Image.Image, page_index: int) -> tuple[str, list[WordSpan]]:
+    """Run Tesseract on a PIL image; return full text and word boxes."""
+    prepared = _prepare_ocr_image(image)
+
+    try:
+        import pytesseract
+
+        # PSM 6 = assume a uniform block of text (typical certificate layout).
+        config = "--oem 3 --psm 6"
+        data = pytesseract.image_to_data(
+            prepared, output_type=pytesseract.Output.DICT, config=config
+        )
+        parts, words = _words_from_tesseract_data(data, page_index)
+        block = pytesseract.image_to_string(prepared, config=config).strip()
+        return (block or " ".join(parts)), words
+    except ImportError:
+        logger.warning("pytesseract not installed; falling back to tesseract CLI")
+    except Exception as exc:
+        logger.warning("pytesseract failed (%s); falling back to tesseract CLI", exc)
+
+    text = _ocr_via_subprocess(prepared)
+    return text, []
+
+
+def _ocr_unavailable_error() -> str:
+    if not _tesseract_available():
+        return (
+            "Scanned/image credential needs OCR, but the Tesseract binary is not "
+            "available on PATH"
+        )
+    try:
+        import pytesseract  # noqa: F401
+    except ImportError:
+        # Subprocess fallback should still work if the binary is present; this
+        # message is only used when OCR produced no text.
+        return (
+            "Scanned/image credential needs OCR but no text could be read. "
+            "Rebuild the API image so pytesseract is installed, or check image quality."
+        )
+    return "OCR returned no content"
 
 
 def _extract_native_pdf(path: Path, page_count: int) -> ExtractedText:
@@ -130,7 +195,7 @@ def _extract_pdf_via_ocr(path: Path, page_count: int) -> ExtractedText:
         return ExtractedText(
             text="",
             source="none",
-            error="Tesseract OCR is not available on PATH",
+            error=_ocr_unavailable_error(),
         )
 
     pages = min(page_count or 1, MAX_PAGES)
@@ -152,7 +217,7 @@ def _extract_pdf_via_ocr(path: Path, page_count: int) -> ExtractedText:
         words=words,
         source="ocr",
         pages_processed=limit,
-        error=None if text else "OCR returned no content",
+        error=None if text else _ocr_unavailable_error(),
     )
 
 
@@ -161,7 +226,7 @@ def _extract_image_file(path: Path) -> ExtractedText:
         return ExtractedText(
             text="",
             source="none",
-            error="Tesseract OCR is not available on PATH",
+            error=_ocr_unavailable_error(),
         )
     try:
         with Image.open(path) as img:
@@ -173,7 +238,7 @@ def _extract_image_file(path: Path) -> ExtractedText:
         words=page_words,
         source="ocr",
         pages_processed=1,
-        error=None if page_text else "OCR returned no content",
+        error=None if page_text else _ocr_unavailable_error(),
     )
 
 

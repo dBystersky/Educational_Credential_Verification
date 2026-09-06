@@ -8,6 +8,7 @@ from app.pipeline.contracts import Finding, Severity
 _PENALTIES: dict[str, float] = {
     "NLP_DIPLOMA_MILL": 0.55,
     "NLP_SAMPLE_WATERMARK": 0.40,
+    "NLP_PLACEHOLDER_TEXT": 0.40,
     "NLP_DURATION_IMPLAUSIBLE": 0.35,
     "NLP_FUTURE_YEAR": 0.25,
     "NLP_DATE_INCONSISTENT": 0.20,
@@ -27,8 +28,13 @@ _SEVERITY_FLOOR: dict[Severity, float] = {
 
 def authenticity_score(findings: list[Finding]) -> float:
     score = 1.0
+    skip_codes = {
+        "NLP_CONTENT_LOOKS_COMPLETE",
+        "NLP_INSTITUTION_MATCHED",
+        "NLP_OCR_USED",
+    }
     for finding in findings:
-        if finding.code == "NLP_CONTENT_LOOKS_COMPLETE":
+        if finding.code in skip_codes:
             continue
         penalty = _PENALTIES.get(finding.code)
         if penalty is None:

@@ -267,3 +267,24 @@ def test_run_rules_unmatched_institution():
     findings = run_rules(fields, words=[])
     codes = {f.code for f in findings}
     assert "NLP_INSTITUTION_UNMATCHED" in codes
+
+
+def test_letter_spaced_monash_is_recognised():
+    """OCR often returns certificate headers as spaced letters."""
+    from app.pipeline.ocr_nlp.fields import extract_fields as ef
+
+    spaced = (
+        "M O N A S H U N I V E R S I T Y\n"
+        "Bachelor of Science\n"
+        "John Smith\n"
+        "October 2099\n"
+        "The honours degree of Lorem Ipsum\n"
+    )
+    fields = ef(spaced)
+    assert "Monash University" in fields.matched_institutions
+    findings = run_rules(fields, words=[])
+    codes = {f.code for f in findings}
+    assert "NLP_INSTITUTION_MATCHED" in codes
+    assert "NLP_INSTITUTION_UNMATCHED" not in codes
+    assert "NLP_PLACEHOLDER_TEXT" in codes
+    assert "NLP_FUTURE_YEAR" in codes

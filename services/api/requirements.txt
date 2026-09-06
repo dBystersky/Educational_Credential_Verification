@@ -15,7 +15,11 @@ pikepdf==10.12.0
 Pillow==12.3.0
 aiofiles==25.1.0
 
-# --- Module 4 NLP fuzzy matching (light; OCR wheels stay in requirements-ml) ---
+# --- Module 4 OCR + NLP (light; torch/spaCy stay in requirements-ml) ---
+# Tesseract binary is already installed in the Dockerfile; pytesseract is only
+# the thin Python binding. Keeping it here means scanned/image credentials work
+# without API_INSTALL_ML=true (which pulls ~2.5GB of torch/opencv/spaCy).
+pytesseract==0.3.13
 rapidfuzz==3.14.5
 
 # --- Dev / test ---
