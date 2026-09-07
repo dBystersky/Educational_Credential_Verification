@@ -37,7 +37,7 @@ services:
       CORS_ORIGINS: '["http://localhost:5173"]'
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:

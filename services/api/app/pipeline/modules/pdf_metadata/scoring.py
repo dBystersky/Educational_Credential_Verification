@@ -16,7 +16,7 @@ SEVERITY_PENALTY = {
     "info": 0.0,
 }
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.6-flash"
 
 # Prompt that asks Gemini for score, confidence, and a 1–2 sentence rationale.
 SCORE_PROMPT = """You are a forensic document examiner scoring PDF metadata for an academic credential.
