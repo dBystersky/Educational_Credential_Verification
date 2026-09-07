@@ -1,4 +1,12 @@
-"""Score metadata findings with Gemini (required); heuristic helpers support tests and summary fallback."""
+"""Score metadata findings with Gemini (required); heuristic helpers support tests and summary fallback.
+
+Score convention is AUTHENTICITY, not risk: 1.0 = typical issuer pipeline,
+0.0 = forged/tampered. Info-level findings must not pull the score down; they
+may lower confidence (stripped metadata, missing ExifTool, encryption).
+
+Production scoring always goes through ``gemini_score``. ``heuristic_score`` is
+for unit tests (Gemini is mocked) and as a local summary if the model omits one.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +16,8 @@ import re
 from typing import Any
 
 # Local severity → score penalties used by heuristic_score (tests / summary fallback).
+# Info is 0.0 on purpose so META.NO_METADATA / META.EXIFTOOL_UNAVAILABLE do not
+# look like tampering when tests run the deterministic scorer.
 SEVERITY_PENALTY = {
     "critical": 0.40,
     "high": 0.28,
@@ -53,6 +63,7 @@ class MissingApiKeyError(ValueError):
 
 def resolve_api_key(api_key: str | None = None) -> str | None:
     """Resolve a Gemini key from the argument or GEMINI_API_KEY / GOOGLE_API_KEY."""
+    # Argument wins so tests can pass a dummy key without touching the process env.
     key = (
         api_key
         or os.environ.get("GEMINI_API_KEY")
@@ -69,6 +80,8 @@ def heuristic_summary(
     confidence: float,
 ) -> str:
     """Build a 1–2 sentence local rationale when Gemini omits summary or tests mock scoring."""
+    # No findings: talk about the tool trail if we have one, otherwise admit the
+    # metadata signal is thin rather than claiming the file is clean.
     if not findings:
         tools = ", ".join(
             part for part in (data.get("producer"), data.get("creator")) if part
@@ -115,6 +128,7 @@ def heuristic_summary(
 
 def heuristic_score(findings: list[dict[str, Any]], data: dict[str, Any]) -> dict[str, Any]:
     """Deterministic score/confidence used by unit tests and as a Gemini summary fallback."""
+    # Start clean and subtract; never invert into a risk score.
     score = 1.0
     for finding in findings:
         score -= SEVERITY_PENALTY.get(finding.get("severity", "info"), 0.0)
@@ -123,12 +137,13 @@ def heuristic_score(findings: list[dict[str, Any]], data: dict[str, Any]) -> dic
     confidence = 0.90
     codes = {item.get("code") for item in findings}
     if "META.NO_METADATA" in codes:
-        confidence = 0.45
+        confidence = 0.45  # almost nothing to inspect
     if "META.EXIFTOOL_UNAVAILABLE" in codes:
-        confidence = min(confidence, 0.75)
+        confidence = min(confidence, 0.75)  # extraction was partial
     if data.get("encrypted"):
         confidence = min(confidence, 0.60)
     if not findings:
+        # Empty findings with no producer/creator is "we saw little", not "clean".
         confidence = 0.80 if data.get("producer") or data.get("creator") else 0.50
 
     score_r = round(score, 3)
@@ -155,6 +170,7 @@ def _extract_json(text: str) -> dict[str, Any]:
     try:
         return json.loads(text)
     except json.JSONDecodeError:
+        # Models sometimes wrap JSON in markdown/prose despite response_mime_type.
         match = re.search(r"\{.*\}", text, re.S)
         if not match:
             raise
@@ -178,8 +194,10 @@ def gemini_score(
         data=json.dumps(data, indent=2, default=str),
         findings=json.dumps(findings, indent=2, default=str),
     )
+    # Explicit arg → GEMINI_MODEL env → package default (gemini-3.6-flash).
     model_name = model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 
+    # Late import so unit tests that mock gemini_score never need google-genai installed.
     from google import genai
     from google.genai import types
 
@@ -188,7 +206,7 @@ def gemini_score(
     chat = client.chats.create(
         model=model_name,
         config=types.GenerateContentConfig(
-            temperature=0.1,
+            temperature=0.1,  # low: scoring should be stable for the same findings
             response_mime_type="application/json",
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         ),
@@ -202,6 +220,7 @@ def gemini_score(
 
     summary = str(parsed.get("summary") or "").strip()
     if not summary:
+        # Keep the Gemini numbers; only the prose is filled in locally.
         summary = heuristic_summary(findings, data, round(score, 3), round(confidence, 3))
 
     return {

@@ -1,4 +1,9 @@
-"""Run ExifTool against a PDF and normalise the tags this module needs."""
+"""Run ExifTool against a PDF and normalise the tags this module needs.
+
+Optional third extractor. The API image installs `libimage-exiftool-perl`, so
+``exiftool`` is normally on PATH. If it is missing, return ``available: False``
+and let the rules emit META.EXIFTOOL_UNAVAILABLE — pikepdf/PyMuPDF still ran.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +18,10 @@ from .dates import parse_datetime, stringify, to_iso_z
 
 
 def locate_exiftool(explicit: str | None = None) -> str | None:
-    """Resolve exiftool from an explicit path, env var, or PATH."""
+    """Resolve exiftool from an explicit path, env var, or PATH.
+
+    Lookup order: caller path → EXIFTOOL_PATH → PATH (`exiftool` / `exiftool.exe`).
+    """
     if explicit:
         path = Path(explicit)
         if path.exists():
@@ -41,6 +49,7 @@ def run_exiftool(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, 
     if not binary:
         return {"available": False, "error": "exiftool not found on PATH"}
 
+    # -j JSON, -G group names (PDF:Producer), -a duplicates, -n numeric dates.
     cmd = [binary, "-j", "-G", "-a", "-n", "-charset", "utf8", str(pdf_path)]
     try:
         completed = subprocess.run(
@@ -53,6 +62,8 @@ def run_exiftool(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, 
             errors="replace",
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
+        # Binary existed but failed to run; still "available" so we do not emit
+        # META.EXIFTOOL_UNAVAILABLE as if the tool were missing.
         return {"available": True, "binary": binary, "error": str(exc)}
 
     if completed.returncode != 0 and not completed.stdout.strip():
@@ -78,6 +89,7 @@ def run_exiftool(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, 
     modified = parse_datetime(
         _first(tags.get("PDF:ModifyDate"), tags.get("XMP:ModifyDate"), tags.get("XMP-xmp:ModifyDate"))
     )
+    # Grouped JSON keys look like "XMP:CreateDate" / "XMP-xmp:CreateDate".
     has_xmp = any(str(key).startswith(("XMP:", "XMP-")) for key in tags)
 
     return {

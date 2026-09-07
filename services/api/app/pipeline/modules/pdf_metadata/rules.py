@@ -1,4 +1,10 @@
-"""Map extracted PDF metadata onto ModuleResult findings."""
+"""Map extracted PDF metadata onto ModuleResult findings.
+
+Each rule is independent: a PDF can raise several META.* codes. Severity is a
+hint for Gemini and the UI, not a weight applied here — this module never
+aggregates its own score. Info findings (stripped metadata, missing ExifTool)
+are meant to lower confidence only.
+"""
 
 # ruff: noqa: UP017
 
@@ -36,7 +42,8 @@ def evaluate_findings(
     created_at = parse_datetime(data.get("created_at"))
     modified_at = parse_datetime(data.get("modified_at"))
 
-    # High: image editor named in producer/creator.
+    # High: image editor named in producer/creator — typical of a screenshot
+    # or raster export being "printed" to PDF rather than an issuer pipeline.
     editor = editor_evidence(producer, creator)
     if editor or data.get("tool_class") == "image_editor":
         findings.append(
@@ -53,7 +60,8 @@ def evaluate_findings(
             )
         )
 
-    # High: ModDate after the award/issue date from CLI or page text.
+    # High: ModDate after the award/issue date. Prefer an explicit award_date
+    # (caller); otherwise take the earliest date found on the page face.
     face_dates = dates_from_text(extras.get("extracted_text") or "")
     issue_date = award_date or (min(face_dates) if face_dates else None)
     if modified_at and issue_date and modified_at.date() > issue_date.date():
@@ -73,7 +81,8 @@ def evaluate_findings(
             )
         )
 
-    # Medium: more than one incremental update generation.
+    # Medium: more than one incremental update generation (%%EOF count - 1).
+    # A single extra generation is common; several usually means later editing.
     updates = int(data.get("incremental_updates") or 0)
     if updates > 1:
         findings.append(
@@ -129,7 +138,8 @@ def evaluate_findings(
             )
         )
 
-    # Medium: CreationDate after ModDate.
+    # Medium: CreationDate after ModDate — clocks / editing that rewrote Info
+    # without a coherent timeline.
     if created_at and modified_at and created_at > modified_at:
         findings.append(
             _finding(
@@ -156,7 +166,8 @@ def evaluate_findings(
                 )
             )
 
-    # Low: Info dictionary disagrees with XMP on shared fields.
+    # Low: Info dictionary disagrees with XMP on shared fields (one stream was
+    # edited and the other left behind).
     info = extras.get("info") or {}
     xmp = extras.get("xmp") or {}
     mismatches = []
@@ -221,4 +232,4 @@ def evaluate_findings(
         )
 
     findings.sort(key=lambda item: (-SEVERITY_RANK.get(item["severity"], 0), item["code"]))
-    return findings
+    return findings  # highest severity first, then code for a stable order

@@ -1,4 +1,11 @@
-"""Extract PDF structure and document-info fields via pikepdf, PyMuPDF, and exiftool."""
+"""Extract PDF structure and document-info fields via pikepdf, PyMuPDF, and exiftool.
+
+``extract_all`` runs all three tools and merges with ``_prefer`` (first non-empty
+wins). Order is pikepdf → PyMuPDF → ExifTool so a structured PDF library read
+beats a tag dump. Structure-only fields stay with the tool that can see them:
+incremental updates and xref anomalies from pikepdf; fonts/annotations/text
+from PyMuPDF.
+"""
 
 from __future__ import annotations
 
@@ -30,7 +37,11 @@ def _pdf_str(value: Any) -> str | None:
 
 
 def count_incremental_updates(pdf_path: Path) -> int:
-    """Count incremental save generations as max(%%EOF count - 1, 0)."""
+    """Count incremental save generations as max(%%EOF count - 1, 0).
+
+    A freshly written PDF has one %%EOF. Each incremental save appends another
+    xref + %%EOF without rewriting the earlier body.
+    """
     return max(pdf_path.read_bytes().count(b"%%EOF") - 1, 0)
 
 
@@ -42,6 +53,7 @@ def _xmp_fields(pdf: pikepdf.Pdf) -> dict[str, Any]:
         return out
     try:
         with pdf.open_metadata() as meta:
+            # pikepdf accepts both Clark notation and prefixed keys.
             out["creator"] = stringify(
                 meta.get("xmp:CreatorTool")
                 or meta.get("{http://ns.adobe.com/xap/1.0/}CreatorTool")
@@ -79,7 +91,15 @@ def _docinfo_fields(pdf: pikepdf.Pdf) -> dict[str, Any]:
 
 
 def _object_stream_anomalies(pdf: pikepdf.Pdf, pdf_path: Path) -> list[str]:
-    """Flag unusual xref/object-stream structure that can indicate rewrites."""
+    """Flag unusual xref/object-stream structure that can indicate rewrites.
+
+    Labels (consumed by META.OBJECT_STREAM_ANOMALY):
+      hybrid_xref              classic xref table *and* an xref stream
+      orphan_xref              null / unreadable objects in the object walk
+      objstm_without_xref_stream  PDF 1.5+ object streams without an xref stream
+      inconsistent_startxref   startxref markers do not match %%EOF count
+      object_walk_failed       pikepdf could not iterate objects at all
+    """
     anomalies: list[str] = []
     data = pdf_path.read_bytes()
     has_xref_table = b"\nxref\n" in data or data.startswith(b"xref")
@@ -156,6 +176,8 @@ def _pymupdf_fonts_and_annots(doc: fitz.Document) -> dict[str, Any]:
         text_chars += len(page.get_text("text") or "")
 
         # Record which fonts are embedded on this page.
+        # get_fonts(full=True) tuple: [3]=basefont, [4]=name, [6]=stream xref
+        # (0 means the font is named but not embedded as a stream).
         for font in page.get_fonts(full=True):
             basefont = base_font_name(font[3] if len(font) > 3 else None)
             name = base_font_name(font[4] if len(font) > 4 else None)
@@ -166,6 +188,8 @@ def _pymupdf_fonts_and_annots(doc: fitz.Document) -> dict[str, Any]:
                 embedded[key].add("embedded" if stream_xref else "not_embedded")
 
         # Compare fonts used in text spans against the embedded set and each other.
+        # Subset fonts look like "ABCDEF+ArialMT"; two different prefixes on the
+        # same line usually means text was edited with a different subset.
         page_dict = page.get_text("dict")
         for block in page_dict.get("blocks", []):
             for line_i, line in enumerate(block.get("lines", [])):
@@ -208,7 +232,7 @@ def _pymupdf_fonts_and_annots(doc: fitz.Document) -> dict[str, Any]:
     return {
         "embedded_fonts": sorted(embedded.keys()),
         "font_subset_mismatch": subset_mismatch,
-        "font_mismatch_evidence": mismatch_evidence[:20],
+        "font_mismatch_evidence": mismatch_evidence[:20],  # cap so Gemini prompt stays small
         "annotation_count": annotation_count,
         "image_xobject_count": image_xobjects,
         "text_char_count": text_chars,
@@ -253,6 +277,8 @@ def extract_all(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, A
     fitz_data = extract_pymupdf(pdf_path)
     exif = run_exiftool(pdf_path, exiftool_path)
 
+    # First non-empty value wins. pikepdf is preferred because it reads Info/XMP
+    # as PDF objects rather than as a flattened tag dump.
     producer = _prefer(pike.get("producer"), fitz_data.get("producer"), exif.get("producer"))
     creator = _prefer(pike.get("creator"), fitz_data.get("creator"), exif.get("creator"))
     created_at = _prefer(pike.get("created_at"), fitz_data.get("created_at"), exif.get("created_at"))
@@ -273,7 +299,7 @@ def extract_all(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, A
         ),
         "encrypted": bool(
             pike.get("encrypted") or fitz_data.get("encrypted") or exif.get("encrypted")
-        ),
+        ),  # any tool reporting encryption is enough
         "has_xmp": bool(pike.get("has_xmp") or exif.get("has_xmp")),
         "incremental_updates": int(pike.get("incremental_updates") or 0),
         "embedded_fonts": fitz_data.get("embedded_fonts") or [],
@@ -283,6 +309,8 @@ def extract_all(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, A
         "tool_class": classify_tool(producer, creator),
     }
     extras = {
+        # Not part of the public `data` payload; rules use these for
+        # META.NO_METADATA, META.FONT_MISMATCH, META.XMP_INFO_MISMATCH, ExifTool.
         "exiftool": {
             "available": exif.get("available"),
             "error": exif.get("error"),

@@ -1,4 +1,9 @@
-"""Date, font, and PDF-string helpers for the metadata analyser."""
+"""Date, font, and PDF-string helpers for the metadata analyser.
+
+Naive datetimes are treated as UTC. That matches typical PDF Info dates, which
+are stored without a reliable timezone. Face dates (``12 July 2020``) are used
+when no award_date was passed in, to drive META.MODIFIED_AFTER_ISSUE.
+"""
 
 # ruff: noqa: UP017, SIM108
 
@@ -59,7 +64,11 @@ def utc_now_iso() -> str:
 
 
 def to_iso_z(dt: datetime | None) -> str | None:
-    """Convert a datetime to UTC ISO-8601 with a Z suffix, or None."""
+    """Convert a datetime to UTC ISO-8601 with a Z suffix, or None.
+
+    Stored timestamps always look like ``2020-07-12T09:00:00Z`` so rules and
+    Gemini compare strings/datetimes in one timezone.
+    """
     if dt is None:
         return None
     if dt.tzinfo is None:
@@ -82,7 +91,8 @@ def parse_datetime(value: Any) -> datetime | None:
     if not text or text in {"None", "null"}:
         return None
 
-    # Prefer native PDF date syntax when present.
+    # Prefer native PDF date syntax when present (D:YYYYMMDDHHmmss).
+    # Month/day/time are optional in the spec; missing parts default to 1 / 0.
     if text.startswith("D:"):
         match = PDF_DATE_RE.match(text.replace(" ", ""))
         if not match:
@@ -141,6 +151,7 @@ def parse_award_date(value: str | None) -> datetime | None:
     g = match.groupdict()
     try:
         if g.get("y3"):
+            # "12 July 2020" / "12 Jul 2020"
             return datetime(
                 int(g["y3"]),
                 _MONTHS[g["mon"].lower()[:3]],
@@ -148,7 +159,9 @@ def parse_award_date(value: str | None) -> datetime | None:
                 tzinfo=timezone.utc,
             )
         if g.get("y2"):
+            # ISO-ish year-first: 2020-07-12
             return datetime(int(g["y2"]), int(g["m2"]), int(g["d2"]), tzinfo=timezone.utc)
+        # Day-first numeric: 12/07/2020
         return datetime(int(g["y"]), int(g["m"]), int(g["d"]), tzinfo=timezone.utc)
     except (ValueError, KeyError):
         return None
@@ -172,7 +185,7 @@ def stringify(value: Any) -> str | None:
     if not text or text.lower() in {"none", "null", "undefined"}:
         return None
     if text.startswith("(") and text.endswith(")"):
-        text = text[1:-1].strip()
+        text = text[1:-1].strip()  # pikepdf sometimes stringifies as (Value)
     return text or None
 
 
@@ -183,7 +196,8 @@ def base_font_name(name: str | None) -> str | None:
     cleaned = name.lstrip("/")
     if "+" in cleaned:
         prefix, rest = cleaned.split("+", 1)
+        # PDF subset tags are 6+ alphanumeric chars (e.g. ABCDEF+ArialMT).
         if len(prefix) >= 6 and prefix.isalnum():
             cleaned = rest
-    cleaned = re.sub(r"[,].*$", "", cleaned)
+    cleaned = re.sub(r"[,].*$", "", cleaned)  # drop style suffixes after a comma
     return cleaned or None

@@ -1,4 +1,9 @@
-"""Classify Producer/Creator strings into a coarse tool_class label."""
+"""Classify Producer/Creator strings into a coarse tool_class label.
+
+Order in ``classify_tool`` is deliberate: image editors first (strong tamper
+signal), then scanners, office suites, then generic PDF libraries. A Photoshop
+export that also names "Adobe PDF Library" must still be ``image_editor``.
+"""
 
 from __future__ import annotations
 
@@ -89,6 +94,7 @@ def classify_tool(producer: str | None, creator: str | None) -> str:
     blob = " ".join(part for part in (producer, creator) if part).strip()
     if not blob:
         return "unknown"
+    # First match wins — do not reorder these checks without revisiting the rules.
     if _matches(blob, IMAGE_EDITOR_PATTERNS):
         return "image_editor"
     if _matches(blob, SCANNER_PATTERNS):

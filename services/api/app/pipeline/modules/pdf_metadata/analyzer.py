@@ -1,4 +1,13 @@
-"""Metadata analyser: extract → rule-check → Gemini score → ModuleResult envelope."""
+"""Metadata analyser: extract → rule-check → Gemini score → ModuleResult envelope.
+
+This is the synchronous core. ``PdfMetadataModule`` calls ``run()`` on a worker
+thread. Status meaning:
+
+  ok       extraction + scoring succeeded (a low score is still ok — that is
+           suspicion, not a module crash)
+  skipped  not a PDF
+  failed   missing Gemini key, missing file, or an unexpected exception
+"""
 
 from __future__ import annotations
 
@@ -15,6 +24,7 @@ from .scoring import MissingApiKeyError, gemini_score, resolve_api_key
 MODULE_VERSION = "1.0.0"
 
 # Exact keys required by the architecture's metadata data payload.
+# ``extract_all`` may return more internally; only these are stored on `data`.
 DATA_KEYS = (
     "producer",
     "creator",
@@ -34,7 +44,10 @@ DATA_KEYS = (
 
 
 def _empty_data() -> dict[str, Any]:
-    """Return a blank metadata data object for failed/skipped results."""
+    """Return a blank metadata data object for failed/skipped results.
+
+    Same keys as a successful `data` object so consumers can always index them.
+    """
     return {
         "producer": None,
         "creator": None,
@@ -65,7 +78,11 @@ def _envelope(
     error: dict[str, str] | None,
     summary: str | None = None,
 ) -> dict[str, Any]:
-    """Assemble the shared ModuleResult JSON envelope for this module."""
+    """Assemble the shared ModuleResult JSON envelope for this module.
+
+    `module` stays `"metadata"` here (original analyser name). The pipeline
+    adapter rewrites it to `"pdf_metadata"` before the result is stored.
+    """
     return {
         "module": "metadata",
         "version": MODULE_VERSION,
@@ -104,12 +121,17 @@ class MetadataAnalyzer:
         exiftool_path: str | None = None,
         mime: str | None = None,
     ) -> dict[str, Any]:
-        """Run the full metadata pipeline and return a ModuleResult dict."""
+        """Run the full metadata pipeline and return a ModuleResult dict.
+
+        `award_date` is optional. When omitted, rules try to read an issue date
+        from page text. `api_key` may also come from the environment.
+        """
         started_at = utc_now_iso()
         t0 = time.perf_counter()
         pdf_path = Path(path)
 
-        # Fail fast when no Gemini key is configured.
+        # Fail fast when no Gemini key is configured — do not extract or score
+        # with a heuristic. A missing key is a module failure, not "forged".
         if not resolve_api_key(api_key):
             return _envelope(
                 status="failed",
@@ -157,8 +179,9 @@ class MetadataAnalyzer:
 
         try:
             extracted = extract_all(pdf_path, exiftool_path=exiftool_path)
+            # Pin to DATA_KEYS so extra extract internals never leak into `data`.
             data = {key: extracted["data"].get(key) for key in DATA_KEYS}
-            extras = extracted["extras"]
+            extras = extracted["extras"]  # page text, font evidence, info vs XMP
             parsed_award = (
                 award_date
                 if isinstance(award_date, datetime)
@@ -178,6 +201,7 @@ class MetadataAnalyzer:
                 summary=scored.get("summary"),
             )
         except MissingApiKeyError as exc:
+            # gemini_score also requires a key; keep the same failed shape.
             return _envelope(
                 status="failed",
                 score=None,
