@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from app.pipeline.modules.pdf_metadata.rules import evaluate_findings
 
 # Clean baseline used as the negative case for most rules.
@@ -27,7 +25,6 @@ BASE_DATA = {
 }
 
 BASE_EXTRAS = {
-    "extracted_text": "Bachelor of Science awarded 12 July 2020",
     "text_char_count": 40,
     "image_xobject_count": 0,
     "font_mismatch_evidence": [],
@@ -37,7 +34,7 @@ BASE_EXTRAS = {
 }
 
 
-def _codes(data=None, extras=None, award_date=None):
+def _codes(data=None, extras=None):
     """Run evaluate_findings with optional overrides and return the finding codes."""
     payload = dict(BASE_DATA)
     if data:
@@ -45,7 +42,7 @@ def _codes(data=None, extras=None, award_date=None):
     extra = dict(BASE_EXTRAS)
     if extras:
         extra.update(extras)
-    return {f["code"] for f in evaluate_findings(payload, extra, award_date=award_date)}
+    return {f["code"] for f in evaluate_findings(payload, extra)}
 
 
 def test_editor_in_producer_positive_negative():
@@ -61,12 +58,9 @@ def test_editor_in_producer_positive_negative():
 
 
 def test_modified_after_issue_positive_negative():
-    """Later ModDate raises META.MODIFIED_AFTER_ISSUE; matching dates do not."""
-    award = datetime(2020, 7, 12, tzinfo=timezone.utc)
-    assert "META.MODIFIED_AFTER_ISSUE" in _codes(
-        {"modified_at": "2026-01-08T22:41:00Z"}, award_date=award
-    )
-    assert "META.MODIFIED_AFTER_ISSUE" not in _codes(award_date=award)
+    """Later ModDate raises META.MODIFIED_AFTER_ISSUE; matching CreationDate does not."""
+    assert "META.MODIFIED_AFTER_ISSUE" in _codes({"modified_at": "2026-01-08T22:41:00Z"})
+    assert "META.MODIFIED_AFTER_ISSUE" not in _codes()
 
 
 def test_incremental_updates_positive_negative():
@@ -97,7 +91,7 @@ def test_no_metadata_positive_negative():
         }
     )
     assert "META.NO_METADATA" in _codes(
-        extras={"text_char_count": 0, "image_xobject_count": 2, "extracted_text": ""}
+        extras={"text_char_count": 0, "image_xobject_count": 2}
     )
     assert "META.NO_METADATA" not in _codes()
 

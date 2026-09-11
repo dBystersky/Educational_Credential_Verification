@@ -34,7 +34,7 @@ from .scoring import resolve_api_key
 # Human titles for the UI; codes and messages stay exactly as FIT4701 emitted them.
 FINDING_TITLES: dict[str, str] = {
     "META.EDITOR_IN_PRODUCER": "Image editor in producer/creator",
-    "META.MODIFIED_AFTER_ISSUE": "File modified after award date",
+    "META.MODIFIED_AFTER_ISSUE": "File modified after issue",
     "META.INCREMENTAL_UPDATES": "Incremental updates after issue",
     "META.FONT_MISMATCH": "Font subset mismatch",
     "META.NO_METADATA": "Stripped metadata or scan",

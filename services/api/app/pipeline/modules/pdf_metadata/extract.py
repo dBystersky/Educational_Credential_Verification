@@ -236,7 +236,6 @@ def _pymupdf_fonts_and_annots(doc: fitz.Document) -> dict[str, Any]:
         "annotation_count": annotation_count,
         "image_xobject_count": image_xobjects,
         "text_char_count": text_chars,
-        "extracted_text": "\n".join(page.get_text("text") or "" for page in doc),
     }
 
 
@@ -318,7 +317,6 @@ def extract_all(pdf_path: Path, exiftool_path: str | None = None) -> dict[str, A
         },
         "text_char_count": fitz_data.get("text_char_count", 0),
         "image_xobject_count": fitz_data.get("image_xobject_count", 0),
-        "extracted_text": fitz_data.get("extracted_text") or "",
         "font_mismatch_evidence": fitz_data.get("font_mismatch_evidence") or [],
         "info": pike.get("info") or {},
         "xmp": pike.get("xmp") or {},

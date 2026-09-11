@@ -12,11 +12,10 @@ thread. Status meaning:
 from __future__ import annotations
 
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
 
-from .dates import parse_award_date, utc_now_iso
+from .dates import utc_now_iso
 from .extract import extract_all
 from .rules import evaluate_findings
 from .scoring import MissingApiKeyError, gemini_score, resolve_api_key
@@ -115,7 +114,6 @@ class MetadataAnalyzer:
         self,
         path: Path | str,
         *,
-        award_date: str | datetime | None = None,
         api_key: str | None = None,
         model: str | None = None,
         exiftool_path: str | None = None,
@@ -123,8 +121,7 @@ class MetadataAnalyzer:
     ) -> dict[str, Any]:
         """Run the full metadata pipeline and return a ModuleResult dict.
 
-        `award_date` is optional. When omitted, rules try to read an issue date
-        from page text. `api_key` may also come from the environment.
+        `api_key` may also come from the environment.
         """
         started_at = utc_now_iso()
         t0 = time.perf_counter()
@@ -181,13 +178,8 @@ class MetadataAnalyzer:
             extracted = extract_all(pdf_path, exiftool_path=exiftool_path)
             # Pin to DATA_KEYS so extra extract internals never leak into `data`.
             data = {key: extracted["data"].get(key) for key in DATA_KEYS}
-            extras = extracted["extras"]  # page text, font evidence, info vs XMP
-            parsed_award = (
-                award_date
-                if isinstance(award_date, datetime)
-                else parse_award_date(award_date)
-            )
-            findings = evaluate_findings(data, extras, award_date=parsed_award)
+            extras = extracted["extras"]  # font evidence, info vs XMP
+            findings = evaluate_findings(data, extras)
             scored = gemini_score(data, findings, api_key=api_key, model=model)
             return _envelope(
                 status="ok",

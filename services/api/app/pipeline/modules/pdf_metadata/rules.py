@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from .dates import dates_from_text, parse_datetime, to_iso_z
+from .dates import parse_datetime, to_iso_z
 from .tool_class import editor_evidence
 
 # Higher rank sorts first when findings are returned to the caller.
@@ -33,7 +33,6 @@ def _finding(code: str, severity: str, message: str, evidence: dict[str, Any]) -
 def evaluate_findings(
     data: dict[str, Any],
     extras: dict[str, Any],
-    award_date: datetime | None = None,
 ) -> list[dict[str, Any]]:
     """Apply the metadata rule table and return severity-sorted findings."""
     findings: list[dict[str, Any]] = []
@@ -60,23 +59,21 @@ def evaluate_findings(
             )
         )
 
-    # High: ModDate after the award/issue date. Prefer an explicit award_date
-    # (caller); otherwise take the earliest date found on the page face.
-    face_dates = dates_from_text(extras.get("extracted_text") or "")
-    issue_date = award_date or (min(face_dates) if face_dates else None)
-    if modified_at and issue_date and modified_at.date() > issue_date.date():
+    # High: ModDate after CreationDate — this digital file was saved after it
+    # was issued. Do not compare against dates printed on the page: later
+    # digital copies and scans routinely postdate the ceremony.
+    if created_at and modified_at and modified_at.date() > created_at.date():
         findings.append(
             _finding(
                 "META.MODIFIED_AFTER_ISSUE",
                 "high",
                 (
-                    f"Modification timestamp {to_iso_z(modified_at)} postdates the award date "
-                    f"{to_iso_z(issue_date)} on the face of the document."
+                    f"Modification timestamp {to_iso_z(modified_at)} postdates the issue "
+                    f"timestamp {to_iso_z(created_at)} (PDF CreationDate)."
                 ),
                 {
                     "modified_at": to_iso_z(modified_at),
-                    "award_date": to_iso_z(issue_date),
-                    "source": "cli" if award_date else "extracted_text",
+                    "created_at": to_iso_z(created_at),
                 },
             )
         )

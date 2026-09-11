@@ -1,11 +1,10 @@
 """Date, font, and PDF-string helpers for the metadata analyser.
 
 Naive datetimes are treated as UTC. That matches typical PDF Info dates, which
-are stored without a reliable timezone. Face dates (``12 July 2020``) are used
-when no award_date was passed in, to drive META.MODIFIED_AFTER_ISSUE.
+are stored without a reliable timezone.
 """
 
-# ruff: noqa: UP017, SIM108
+# ruff: noqa: UP017
 
 from __future__ import annotations
 
@@ -30,32 +29,6 @@ ISO_DATE_RE = re.compile(
     r"(?P<y>\d{4})[-/](?P<m>\d{1,2})[-/](?P<d>\d{1,2})"
     r"(?:[ T](?P<H>\d{1,2}):(?P<M>\d{2})(?::(?P<S>\d{2}))?)?"
 )
-
-# Matches award-style dates printed on the face of a credential.
-FACE_DATE_RE = re.compile(
-    r"\b(?:(?P<d>\d{1,2})[/\-.](?P<m>\d{1,2})[/\-.](?P<y>\d{4})"
-    r"|(?P<y2>\d{4})[/\-.](?P<m2>\d{1,2})[/\-.](?P<d2>\d{1,2})"
-    r"|(?P<d3>\d{1,2})\s+(?P<mon>Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|"
-    r"Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|"
-    r"Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(?P<y3>\d{4}))\b",
-    re.I,
-)
-
-# Month name prefixes used when parsing "12 July 2020"-style face dates.
-_MONTHS = {
-    "jan": 1,
-    "feb": 2,
-    "mar": 3,
-    "apr": 4,
-    "may": 5,
-    "jun": 6,
-    "jul": 7,
-    "aug": 8,
-    "sep": 9,
-    "oct": 10,
-    "nov": 11,
-    "dec": 12,
-}
 
 
 def utc_now_iso() -> str:
@@ -136,45 +109,6 @@ def parse_datetime(value: Any) -> datetime | None:
         )
     except ValueError:
         return None
-
-
-def parse_award_date(value: str | None) -> datetime | None:
-    """Parse a CLI award date or a face-of-document date string."""
-    if not value:
-        return None
-    dt = parse_datetime(value)
-    if dt:
-        return dt
-    match = FACE_DATE_RE.search(value)
-    if not match:
-        return None
-    g = match.groupdict()
-    try:
-        if g.get("y3"):
-            # "12 July 2020" / "12 Jul 2020"
-            return datetime(
-                int(g["y3"]),
-                _MONTHS[g["mon"].lower()[:3]],
-                int(g["d3"]),
-                tzinfo=timezone.utc,
-            )
-        if g.get("y2"):
-            # ISO-ish year-first: 2020-07-12
-            return datetime(int(g["y2"]), int(g["m2"]), int(g["d2"]), tzinfo=timezone.utc)
-        # Day-first numeric: 12/07/2020
-        return datetime(int(g["y"]), int(g["m"]), int(g["d"]), tzinfo=timezone.utc)
-    except (ValueError, KeyError):
-        return None
-
-
-def dates_from_text(text: str) -> list[datetime]:
-    """Extract every recognisable face date from page text."""
-    found: list[datetime] = []
-    for match in FACE_DATE_RE.finditer(text or ""):
-        dt = parse_award_date(match.group(0))
-        if dt:
-            found.append(dt)
-    return found
 
 
 def stringify(value: Any) -> str | None:

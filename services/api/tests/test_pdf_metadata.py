@@ -116,7 +116,7 @@ def test_requires_api_key(tmp_path: Path) -> None:
 def test_photoshop_creator_flags_editor(tmp_path: Path) -> None:
     """Photoshop Creator should raise META.EDITOR_IN_PRODUCER and lower the score."""
     pdf = write_photoshop(tmp_path / "ps.pdf")
-    result = MetadataAnalyzer().run(pdf, api_key=TEST_API_KEY, award_date="2024-03-02")
+    result = MetadataAnalyzer().run(pdf, api_key=TEST_API_KEY)
     assert_envelope(result)
     codes = {f["code"] for f in result["findings"]}
     assert "META.EDITOR_IN_PRODUCER" in codes
@@ -126,14 +126,13 @@ def test_photoshop_creator_flags_editor(tmp_path: Path) -> None:
 
 
 def test_modified_after_issue(tmp_path: Path) -> None:
-    """ModDate after award date should raise META.MODIFIED_AFTER_ISSUE."""
+    """ModDate after CreationDate should raise META.MODIFIED_AFTER_ISSUE."""
     pdf = write_basic(
         tmp_path / "mod.pdf",
         created=datetime(2020, 7, 12, tzinfo=timezone.utc),
         modified=datetime(2026, 1, 8, tzinfo=timezone.utc),
-        text="Degree awarded 12 July 2020",
     )
-    result = MetadataAnalyzer().run(pdf, api_key=TEST_API_KEY, award_date="2020-07-12")
+    result = MetadataAnalyzer().run(pdf, api_key=TEST_API_KEY)
     assert_envelope(result)
     codes = {f["code"] for f in result["findings"]}
     assert "META.MODIFIED_AFTER_ISSUE" in codes
