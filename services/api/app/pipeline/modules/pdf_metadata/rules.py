@@ -82,15 +82,20 @@ def evaluate_findings(
             )
         else:
             # Distiller / Publisher / iText / Word — typical issuer processing.
+            # Gap is noted only; it does not change which flag or severity.
+            gap_days = (modified_at.date() - created_at.date()).days
+            soon = gap_days <= 14  # two-week portal-processing window
+            timing = "shortly after the issue date" if soon else "well after the issue date"
             findings.append(
                 _finding(
                     "META.POSSIBLE_ISSUER_MODIFICATION",
                     "info",
                     (
                         f"Modification date {dates['modified_at']} postdates the creation "
-                        f"date {dates['created_at']}, however modification could be from issuer."
+                        f"date {dates['created_at']}, however modification could be from issuer. "
+                        f"This change was {timing}."
                     ),
-                    dates,
+                    {**dates, "gap_days": gap_days, "timing": "shortly_after" if soon else "well_after"},
                 )
             )
 

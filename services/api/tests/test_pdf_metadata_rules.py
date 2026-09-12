@@ -71,6 +71,17 @@ def test_modified_after_issue_positive_negative():
     """Issuer later-saves use POSSIBLE_ISSUER_MODIFICATION; consumer re-saves stay MODIFIED_AFTER_ISSUE."""
     later = {"modified_at": "2026-01-08T22:41:00Z"}
     assert _severity("META.POSSIBLE_ISSUER_MODIFICATION", later) == "info"  # Word baseline
+    well_after = next(
+        f for f in _findings(later) if f["code"] == "META.POSSIBLE_ISSUER_MODIFICATION"
+    )
+    assert well_after["evidence"]["timing"] == "well_after"
+    soon = next(
+        f
+        for f in _findings({"modified_at": "2020-07-20T09:00:00Z"})
+        if f["code"] == "META.POSSIBLE_ISSUER_MODIFICATION"
+    )
+    assert soon["severity"] == "info"
+    assert soon["evidence"]["timing"] == "shortly_after"
     assert _severity(
         "META.POSSIBLE_ISSUER_MODIFICATION",
         {**later, "producer": "Acrobat Distiller 25.0 (Windows)", "creator": "PScript5.dll"},
