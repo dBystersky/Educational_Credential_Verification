@@ -126,16 +126,27 @@ def test_photoshop_creator_flags_editor(tmp_path: Path) -> None:
 
 
 def test_modified_after_issue(tmp_path: Path) -> None:
-    """ModDate after CreationDate should raise META.MODIFIED_AFTER_ISSUE."""
-    pdf = write_basic(
-        tmp_path / "mod.pdf",
+    """Issuer later-save is POSSIBLE_ISSUER_MODIFICATION; consumer re-save is MODIFIED_AFTER_ISSUE."""
+    issuer = write_basic(
+        tmp_path / "issuer.pdf",
         created=datetime(2020, 7, 12, tzinfo=timezone.utc),
         modified=datetime(2026, 1, 8, tzinfo=timezone.utc),
     )
-    result = MetadataAnalyzer().run(pdf, api_key=TEST_API_KEY)
-    assert_envelope(result)
-    codes = {f["code"] for f in result["findings"]}
-    assert "META.MODIFIED_AFTER_ISSUE" in codes
+    issuer_result = MetadataAnalyzer().run(issuer, api_key=TEST_API_KEY)
+    assert_envelope(issuer_result)
+    assert "META.POSSIBLE_ISSUER_MODIFICATION" in {f["code"] for f in issuer_result["findings"]}
+    assert "META.MODIFIED_AFTER_ISSUE" not in {f["code"] for f in issuer_result["findings"]}
+
+    consumer = write_basic(
+        tmp_path / "consumer.pdf",
+        producer="macOS Quartz PDFContext",
+        creator="Google Chrome",
+        created=datetime(2020, 7, 12, tzinfo=timezone.utc),
+        modified=datetime(2026, 1, 8, tzinfo=timezone.utc),
+    )
+    consumer_result = MetadataAnalyzer().run(consumer, api_key=TEST_API_KEY)
+    assert_envelope(consumer_result)
+    assert "META.MODIFIED_AFTER_ISSUE" in {f["code"] for f in consumer_result["findings"]}
 
 
 def test_incremental_updates(tmp_path: Path) -> None:

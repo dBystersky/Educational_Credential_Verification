@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .dates import parse_datetime, to_iso_z
-from .tool_class import editor_evidence
+from .tool_class import consumer_resave_evidence, editor_evidence
 
 # Higher rank sorts first when findings are returned to the caller.
 SEVERITY_RANK = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
@@ -59,24 +59,40 @@ def evaluate_findings(
             )
         )
 
-    # High: ModDate after CreationDate — this digital file was saved after it
-    # was issued. Do not compare against dates printed on the page: later
-    # digital copies and scans routinely postdate the ceremony.
+    # ModDate after CreationDate. Split by tool trail so portal re-saves do
+    # not look like tampering. Info does not lower the authenticity score.
     if created_at and modified_at and modified_at.date() > created_at.date():
-        findings.append(
-            _finding(
-                "META.MODIFIED_AFTER_ISSUE",
-                "high",
-                (
-                    f"Modification timestamp {to_iso_z(modified_at)} postdates the issue "
-                    f"timestamp {to_iso_z(created_at)} (PDF CreationDate)."
-                ),
-                {
-                    "modified_at": to_iso_z(modified_at),
-                    "created_at": to_iso_z(created_at),
-                },
+        dates = {
+            "modified_at": to_iso_z(modified_at),
+            "created_at": to_iso_z(created_at),
+        }
+        resave = consumer_resave_evidence(producer, creator)
+        if resave:
+            # Preview / Photoshop / Canva / Chrome / Quartz print-to-PDF.
+            findings.append(
+                _finding(
+                    "META.MODIFIED_AFTER_ISSUE",
+                    "high",
+                    (
+                        f"Modification timestamp {dates['modified_at']} postdates the issue "
+                        f"timestamp {dates['created_at']} (PDF CreationDate)."
+                    ),
+                    {**dates, "resave": resave},
+                )
             )
-        )
+        else:
+            # Distiller / Publisher / iText / Word — typical issuer processing.
+            findings.append(
+                _finding(
+                    "META.POSSIBLE_ISSUER_MODIFICATION",
+                    "info",
+                    (
+                        f"Modification date {dates['modified_at']} postdates the creation "
+                        f"date {dates['created_at']}, however modification could be from issuer."
+                    ),
+                    dates,
+                )
+            )
 
     # Medium: more than one incremental update generation (%%EOF count - 1).
     # A single extra generation is common; several usually means later editing.

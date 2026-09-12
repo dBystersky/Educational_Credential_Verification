@@ -34,15 +34,25 @@ BASE_EXTRAS = {
 }
 
 
-def _codes(data=None, extras=None):
-    """Run evaluate_findings with optional overrides and return the finding codes."""
+def _findings(data=None, extras=None):
+    """Run evaluate_findings with optional overrides."""
     payload = dict(BASE_DATA)
     if data:
         payload.update(data)
     extra = dict(BASE_EXTRAS)
     if extras:
         extra.update(extras)
-    return {f["code"] for f in evaluate_findings(payload, extra)}
+    return evaluate_findings(payload, extra)
+
+
+def _codes(data=None, extras=None):
+    """Return finding codes from evaluate_findings with optional overrides."""
+    return {f["code"] for f in _findings(data, extras)}
+
+
+def _severity(code, data=None):
+    """Return severity for the first finding with this code."""
+    return next(f["severity"] for f in _findings(data) if f["code"] == code)
 
 
 def test_editor_in_producer_positive_negative():
@@ -58,9 +68,24 @@ def test_editor_in_producer_positive_negative():
 
 
 def test_modified_after_issue_positive_negative():
-    """Later ModDate raises META.MODIFIED_AFTER_ISSUE; matching CreationDate does not."""
-    assert "META.MODIFIED_AFTER_ISSUE" in _codes({"modified_at": "2026-01-08T22:41:00Z"})
+    """Issuer later-saves use POSSIBLE_ISSUER_MODIFICATION; consumer re-saves stay MODIFIED_AFTER_ISSUE."""
+    later = {"modified_at": "2026-01-08T22:41:00Z"}
+    assert _severity("META.POSSIBLE_ISSUER_MODIFICATION", later) == "info"  # Word baseline
+    assert _severity(
+        "META.POSSIBLE_ISSUER_MODIFICATION",
+        {**later, "producer": "Acrobat Distiller 25.0 (Windows)", "creator": "PScript5.dll"},
+    ) == "info"
+    assert "META.MODIFIED_AFTER_ISSUE" not in _codes(later)
+    assert _severity(
+        "META.MODIFIED_AFTER_ISSUE",
+        {**later, "producer": "macOS Quartz PDFContext", "creator": "Google Chrome"},
+    ) == "high"
+    assert _severity(
+        "META.MODIFIED_AFTER_ISSUE",
+        {**later, "producer": "Adobe Photoshop 24.0", "creator": "Adobe Photoshop 24.0"},
+    ) == "high"
     assert "META.MODIFIED_AFTER_ISSUE" not in _codes()
+    assert "META.POSSIBLE_ISSUER_MODIFICATION" not in _codes()
 
 
 def test_incremental_updates_positive_negative():
@@ -116,3 +141,4 @@ def test_extra_rules_positive_negative():
     assert "META.ANNOTATIONS_PRESENT" not in clean
     assert "META.ENCRYPTED" not in clean
     assert "META.XMP_INFO_MISMATCH" not in clean
+    assert "META.POSSIBLE_ISSUER_MODIFICATION" not in clean

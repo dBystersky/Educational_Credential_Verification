@@ -35,6 +35,7 @@ from .scoring import resolve_api_key
 FINDING_TITLES: dict[str, str] = {
     "META.EDITOR_IN_PRODUCER": "Image editor in producer/creator",
     "META.MODIFIED_AFTER_ISSUE": "File modified after issue",
+    "META.POSSIBLE_ISSUER_MODIFICATION": "Later save may be from issuer",
     "META.INCREMENTAL_UPDATES": "Incremental updates after issue",
     "META.FONT_MISMATCH": "Font subset mismatch",
     "META.NO_METADATA": "Stripped metadata or scan",

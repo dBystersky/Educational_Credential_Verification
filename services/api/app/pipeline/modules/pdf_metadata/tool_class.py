@@ -112,3 +112,25 @@ def editor_evidence(producer: str | None, creator: str | None) -> str | None:
         if value and _matches(value, IMAGE_EDITOR_PATTERNS):
             return f"{label}={value}"
     return None
+
+
+# Print-to-PDF tools used after a download. Distiller / Adobe PDF Library /
+# iText / Publisher are issuer pipelines and stay off this list.
+CONSUMER_PRINT_PATTERNS = (
+    r"quartz",
+    r"chrome",
+    r"chromium",
+    r"headlesschrome",
+    r"microsoft:\s*print\s*to\s*pdf",
+    r"mac\s*os\s*x\s*\d",
+    r"\bpreview\b",
+)
+
+
+def consumer_resave_evidence(producer: str | None, creator: str | None) -> str | None:
+    """Return which field looks like a consumer/editor re-save, else None."""
+    patterns = IMAGE_EDITOR_PATTERNS + CONSUMER_PRINT_PATTERNS
+    for label, value in (("producer", producer), ("creator", creator)):
+        if value and _matches(value, patterns):
+            return f"{label}={value}"
+    return None
