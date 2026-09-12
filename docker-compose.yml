@@ -41,6 +41,10 @@ services:
       # Live-reload: the source tree is the container's source tree.
       - ./services/api:/app
       - uploads:/data/uploads
+    # Docker's default 64MB /dev/shm is too small for PyTorch's multi-process
+    # DataLoader (Module 3 training) - it crashes with "No space left on
+    # device" well before disk is actually full. Harmless if unused.
+    shm_size: "2gb"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
       interval: 15s
