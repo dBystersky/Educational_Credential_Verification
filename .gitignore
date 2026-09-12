@@ -18,6 +18,15 @@ dist/
 # Developer 1's personal working plan - not part of the shared repo.
 docs/DEVELOPER_1_PLAN.md
 
+# Module 3 (ELA/CNN) trained checkpoint and model card - large/generated, not committed.
+services/api/app/pipeline/modules/ela/weights/
+
+# Personal Docker Compose overrides (e.g. GPU passthrough) - machine-specific.
+docker-compose.override.yml
+
+# Local-only training datasets (e.g. CASIA 2.0 for Module 3) - large, not committed.
+/data/
+
 # Editors / OS
 .vscode/
 .idea/
