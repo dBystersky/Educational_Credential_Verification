@@ -18,6 +18,13 @@ dist/
 # Developer 1's personal working plan - not part of the shared repo.
 docs/DEVELOPER_1_PLAN.md
 
+
+# Personal Docker Compose overrides (e.g. GPU passthrough) - machine-specific.
+docker-compose.override.yml
+
+# Local-only training datasets (e.g. CASIA 2.0 for Module 3) - large, not committed.
+/data/
+
 # Editors / OS
 .vscode/
 .idea/
