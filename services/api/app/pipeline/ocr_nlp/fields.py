@@ -106,9 +106,7 @@ def _extract_with_regex(text: str, patterns: list[str]) -> list[str]:
 def _is_plausible_institution(phrase: str) -> bool:
     if len(phrase) < 6 or len(phrase) > 80:
         return False
-    if _BOGUS_INSTITUTION.search(phrase):
-        return False
-    return True
+    return not _BOGUS_INSTITUTION.search(phrase)
 
 
 def _degree_min_years(degree_text: str) -> float:
