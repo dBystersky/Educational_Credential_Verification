@@ -1,14 +1,9 @@
 """Runtime configuration. Everything is overridable via environment variables."""
 
 from functools import lru_cache
-from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-_ELA_WEIGHTS_DEFAULT = (
-    Path(__file__).resolve().parent / "pipeline" / "modules" / "ela" / "weights" / "ela_cnn.pt"
-)
 
 
 class Settings(BaseSettings):
@@ -60,21 +55,6 @@ class Settings(BaseSettings):
     band_likely_forged: float = 0.50
 
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
-
-    # --- Module 3: ELA + CNN (image forensics) ---
-    # Path to the trained checkpoint (see pipeline/modules/ela/train.py). Not
-    # shipped in the image - the module returns `skipped` until one exists.
-    ela_model_path: str = str(_ELA_WEIGHTS_DEFAULT)
-    ela_device: str = "cpu"
-    ela_render_dpi: int = 200
-    ela_jpeg_quality: int = 90
-    ela_input_size: int = 224
-    # Tamper-probability bands over the CNN's raw output (0 = clean, 1 = tampered).
-    ela_decision_threshold: float = 0.5  # >= this -> HIGH finding with regions
-    ela_medium_threshold: float = 0.3  # >= this (but below decision) -> MEDIUM finding
-    # Grad-CAM activation, normalised to [0, 1], above which a pixel counts
-    # toward a "suspect region" bounding box.
-    ela_cam_threshold: float = 0.5
 
 
 @lru_cache
