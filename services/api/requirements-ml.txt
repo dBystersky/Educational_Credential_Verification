@@ -2,7 +2,9 @@
 # and Developer 1's lane (pipeline/API/aggregation) does not need them.
 #
 # To enable: set API_INSTALL_ML=true in .env and rebuild (`.\dev.ps1 rebuild`).
-# Module 3 (ELA/CNN) and Module 4 (OCR/NLP) owners will want this on.
+# Module 3 (ELA/CNN) owners will want this on. Module 4 OCR bindings
+# (pytesseract) and rapidfuzz live in requirements.txt so scanned credentials
+# work without this heavy set.
 #
 # Pinned to the latest release as of 2026-08-28 but NOT yet build-verified -
 # the first person to enable these should confirm the set resolves and then
@@ -11,6 +13,5 @@ torch==2.13.0
 torchvision==0.28.0
 opencv-python-headless==5.0.0.93
 scikit-image==0.26.0
-pytesseract==0.3.13
 spacy==3.8.16
-rapidfuzz==3.14.5
+# pytesseract / rapidfuzz moved to requirements.txt (Module 4 default path)
