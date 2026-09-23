@@ -18,6 +18,8 @@ export interface ModuleResult {
   findings: Finding[];
   duration_ms: number;
   error: string | null;
+  /** Gemini 1–2 sentence rationale; present on pdf_metadata when scoring succeeded. */
+  summary?: string | null;
 }
 
 export interface DocumentResult {
