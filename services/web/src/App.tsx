@@ -157,6 +157,8 @@ function DocumentCard({ result }: { result: DocumentResult }) {
             {module.score !== null && <span className="score">{module.score.toFixed(2)}</span>}
           </h3>
 
+          {module.summary && <p className="module-summary">{module.summary}</p>}
+
           {module.error && <p className="muted">{module.error}</p>}
 
           {module.findings.map((finding) => (

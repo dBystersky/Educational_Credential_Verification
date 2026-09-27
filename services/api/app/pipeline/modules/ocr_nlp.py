@@ -1,29 +1,36 @@
 """Module 4 - OCR + rule-based NLP checks.
 
-STUB - owned by the Module 4 developer, not Developer 1.
+Owned by the Module 4 developer.
 
-Implement against the contract in app/pipeline/contracts.py:
-  * extract visible text with Tesseract (pytesseract), or the PDF text layer
-    directly when ctx.is_native_pdf
-  * apply the rule set: known diploma-mill institution names, implausible degree
-    durations, date-format inconsistencies between fields, fuzzy matching of the
-    institution name against the reference list (rapidfuzz)
+- Native PDFs: extract the text layer with PyMuPDF (word boxes for highlights).
+- Scanned PDFs / images: Tesseract OCR via pytesseract (already in the API image).
+- Rule checks: diploma mills, implausible durations, date issues, institution
+  fuzzy match against Australian reference lists (rapidfuzz, with difflib fallback).
 
-Tesseract is already installed in the API image. spaCy / rapidfuzz live in the
-ML extras: set API_INSTALL_ML=true in .env and `make rebuild`.
-Tesseract gives word-level boxes - map them into Finding.regions so a flagged
-field is highlighted in the UI.
+SCORE: authenticity in [0, 1] — 1.0 = certainly clean, 0.0 = certainly forged.
+Evidence of tampering LOWERS the score. Unassessable documents are skipped with
+score=None (never 0.0 for "don't know").
 
-SCORE: return AUTHENTICITY in [0, 1] - 1.0 = certainly clean, 0.0 = certainly
-forged. Evidence of tampering LOWERS the score. This is the opposite of a
-risk score; an inverted module is valid Python and a wrong verdict.
+Enable ML extras for pytesseract/rapidfuzz: API_INSTALL_ML=true then rebuild.
+Tesseract itself is installed as a system package in every API image.
 """
 
+from __future__ import annotations
+
+import asyncio
+
 from app.pipeline.contracts import AnalysisModule, DocumentContext, ModuleResult
+from app.pipeline.ocr_nlp.analyse import analyse_document_text
 
 
 class OcrNlpModule(AnalysisModule):
     name = "ocr_nlp"
 
+    def applies_to(self, ctx: DocumentContext) -> bool:
+        if ctx.is_pdf:
+            return True
+        return ctx.content_type.startswith("image/")
+
     async def run(self, ctx: DocumentContext) -> ModuleResult:
-        return ModuleResult.skipped(self.name, "not implemented yet")
+        outcome = await asyncio.to_thread(analyse_document_text, ctx)
+        return outcome.result
