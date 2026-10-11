@@ -206,7 +206,10 @@ def gemini_score(
     chat = client.chats.create(
         model=model_name,
         config=types.GenerateContentConfig(
-            temperature=0.1,  # low: scoring should be stable for the same findings
+            # Greedy decoding + fixed seed: the same findings should get the same
+            # score (eval v1 saw one file swing 0.30 -> 1.00 -> 0.30 at 0.1).
+            temperature=0.0,
+            seed=42,
             response_mime_type="application/json",
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         ),

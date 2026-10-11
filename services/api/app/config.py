@@ -42,13 +42,14 @@ class Settings(BaseSettings):
     # down. These are only the starting point - users retune them from the UI,
     # and each report records the weighting it was scored under.
     #
-    # Values are the three-module weights from architecture spec rev A
-    # (metadata .35 / ELA .40 / OCR .25).
+    # Spec rev A started at metadata .35 / ELA .40 / OCR .25. Evaluation v1 found
+    # ELA uninformative on documents (AUC 0.46), so v2 cuts it to .10 and gives
+    # the remainder to metadata and OCR in their original 35:25 ratio.
     module_weights: dict[str, float] = Field(
         default_factory=lambda: {
-            "pdf_metadata": 0.35,
-            "image_forensics": 0.40,
-            "ocr_nlp": 0.25,
+            "pdf_metadata": 0.525,
+            "image_forensics": 0.10,
+            "ocr_nlp": 0.375,
         }
     )
     # Verdict bands over the aggregate AUTHENTICITY score (1.0 = certainly clean).

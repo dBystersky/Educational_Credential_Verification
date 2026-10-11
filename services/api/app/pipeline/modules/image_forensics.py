@@ -151,6 +151,14 @@ class ImageForensicsModule(AnalysisModule):
         return True
 
     async def run(self, ctx: DocumentContext) -> ModuleResult:
+        if ctx.is_pdf and ctx.is_native_pdf:
+            # Edits to a native PDF change its text layer, which ELA never sees;
+            # scoring its embedded logos/seals only added noise (eval v1: AUC 0.54
+            # on native PDFs). Metadata and OCR cover these documents instead.
+            return ModuleResult.skipped(
+                self.name, "native PDF: text-layer edits are invisible to ELA"
+            )
+
         if ElaEngine is None:
             return ModuleResult.skipped(
                 self.name,

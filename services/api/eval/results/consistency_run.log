@@ -1,0 +1,72 @@
+[1/36] pass 1 genuine  melbourne_sample_transcript.pdf
+    likely_forged score=0.193 (8.7s)
+[2/36] pass 1 genuine  uwa_sample_letter_of_enrolment_2.pdf
+    likely_authentic score=0.867 (6.0s)
+[3/36] pass 1 genuine  melbourne_sample_testamur_bach_mast_phd.pdf
+    likely_forged score=0.448 (6.1s)
+[4/36] pass 1 tampered script__uwa_sample_ahegs_postgraduate__pdf_future_date.pdf
+    likely_forged score=0.423 (6.2s)
+[5/36] pass 1 tampered script__uwa_sample_statement_of_qualification__pdf_edit_online.pdf
+    likely_authentic score=0.719 (6.1s)
+[6/36] pass 1 tampered script__rmit_ve_qualification_testamur__pdf_edit_incremental.pdf
+    inconclusive score=0.555 (6.1s)
+[7/36] pass 1 tampered script__rmit_sample_ve_qualification_page3__pdf_future_date.pdf
+    likely_forged score=0.462 (6.1s)
+[8/36] pass 1 tampered script__own_academic_transcript__pdf_edit_online.pdf
+    likely_forged score=0.491 (8.1s)
+[9/36] pass 1 genuine  anu_sample_ahegs.pdf
+    likely_authentic score=0.799 (6.1s)
+[10/36] pass 1 genuine  rmit_sample_ahegs_general.pdf
+    inconclusive score=0.507 (8.1s)
+[11/36] pass 1 tampered script__rmit_sample_statement_of_attainment__pdf_edit_online.pdf
+    likely_forged score=0.473 (8.1s)
+[12/36] pass 1 tampered script__melbourne_sample_testamur_bach_mast_phd__pdf_future_date.pdf
+    likely_forged score=0.397 (6.1s)
+[13/36] pass 2 genuine  melbourne_sample_transcript.pdf
+    likely_forged score=0.21 (6.2s)
+[14/36] pass 2 genuine  uwa_sample_letter_of_enrolment_2.pdf
+    likely_authentic score=0.867 (6.0s)
+[15/36] pass 2 genuine  melbourne_sample_testamur_bach_mast_phd.pdf
+    likely_forged score=0.448 (6.1s)
+[16/36] pass 2 tampered script__uwa_sample_ahegs_postgraduate__pdf_future_date.pdf
+    likely_forged score=0.388 (6.1s)
+[17/36] pass 2 tampered script__uwa_sample_statement_of_qualification__pdf_edit_online.pdf
+    likely_authentic score=0.719 (6.0s)
+[18/36] pass 2 tampered script__rmit_ve_qualification_testamur__pdf_edit_incremental.pdf
+    inconclusive score=0.538 (6.1s)
+[19/36] pass 2 tampered script__rmit_sample_ve_qualification_page3__pdf_future_date.pdf
+    likely_forged score=0.479 (6.1s)
+[20/36] pass 2 tampered script__own_academic_transcript__pdf_edit_online.pdf
+    likely_authentic score=0.841 (8.0s)
+[21/36] pass 2 genuine  anu_sample_ahegs.pdf
+    likely_authentic score=0.799 (6.1s)
+[22/36] pass 2 genuine  rmit_sample_ahegs_general.pdf
+    inconclusive score=0.507 (6.1s)
+[23/36] pass 2 tampered script__rmit_sample_statement_of_attainment__pdf_edit_online.pdf
+    likely_forged score=0.491 (6.1s)
+[24/36] pass 2 tampered script__melbourne_sample_testamur_bach_mast_phd__pdf_future_date.pdf
+    likely_forged score=0.397 (8.1s)
+[25/36] pass 3 genuine  melbourne_sample_transcript.pdf
+    likely_forged score=0.193 (6.4s)
+[26/36] pass 3 genuine  uwa_sample_letter_of_enrolment_2.pdf
+    likely_authentic score=0.867 (6.0s)
+[27/36] pass 3 genuine  melbourne_sample_testamur_bach_mast_phd.pdf
+    likely_forged score=0.448 (6.0s)
+[28/36] pass 3 tampered script__uwa_sample_ahegs_postgraduate__pdf_future_date.pdf
+    likely_forged score=0.388 (6.1s)
+[29/36] pass 3 tampered script__uwa_sample_statement_of_qualification__pdf_edit_online.pdf
+    likely_authentic score=0.719 (6.1s)
+[30/36] pass 3 tampered script__rmit_ve_qualification_testamur__pdf_edit_incremental.pdf
+    inconclusive score=0.52 (6.1s)
+[31/36] pass 3 tampered script__rmit_sample_ve_qualification_page3__pdf_future_date.pdf
+    likely_forged score=0.462 (6.1s)
+[32/36] pass 3 tampered script__own_academic_transcript__pdf_edit_online.pdf
+    likely_forged score=0.432 (8.1s)
+[33/36] pass 3 genuine  anu_sample_ahegs.pdf
+    likely_authentic score=0.799 (6.1s)
+[34/36] pass 3 genuine  rmit_sample_ahegs_general.pdf
+    likely_forged score=0.49 (6.1s)
+[35/36] pass 3 tampered script__rmit_sample_statement_of_attainment__pdf_edit_online.pdf
+    likely_forged score=0.456 (6.1s)
+[36/36] pass 3 tampered script__melbourne_sample_testamur_bach_mast_phd__pdf_future_date.pdf
+    likely_forged score=0.362 (6.1s)

@@ -30,3 +30,8 @@ docker-compose.override.yml
 .idea/
 .DS_Store
 Thumbs.db
+
+# Evaluation dataset (contains a personal transcript) and raw run outputs.
+services/api/eval/dataset/
+services/api/eval/results/raw/
+services/api/eval/results/rehearsal/

@@ -1,0 +1,232 @@
+[1/116] pass 1 genuine  anu_sample_ahegs.pdf
+    likely_authentic score=0.72 (6.1s)
+[2/116] pass 1 tampered script__anu_sample_ahegs__pdf_edit_online.pdf
+    likely_forged score=0.387 (6.1s)
+[3/116] pass 1 genuine  aqf_certification_documentation_exemplars.pdf
+    likely_authentic score=0.76 (6.1s)
+[4/116] pass 1 tampered script__aqf_certification_documentation_exemplars__pdf_edit_incremental.pdf
+    inconclusive score=0.643 (6.2s)
+[5/116] pass 1 genuine  asqa_sample_aqf_certification_forms.pdf
+    likely_authentic score=0.769 (6.1s)
+[6/116] pass 1 tampered script__asqa_sample_aqf_certification_forms__pdf_institution_swap.pdf
+    likely_authentic score=0.769 (6.1s)
+[7/116] pass 1 genuine  melbourne_sample_ahegs.pdf
+    likely_forged score=0.22 (18.0s)
+[8/116] pass 1 tampered script__melbourne_sample_ahegs__scan_paint_over_reprinted.pdf
+    likely_authentic score=0.701 (14.2s)
+[9/116] pass 1 genuine  melbourne_sample_testamur.pdf
+    likely_forged score=0.483 (6.3s)
+[10/116] pass 1 tampered script__melbourne_sample_testamur__scan_paint_over_keep_metadata.pdf
+    likely_forged score=0.441 (6.1s)
+[11/116] pass 1 genuine  melbourne_sample_testamur_bach_mast_phd.pdf
+    inconclusive score=0.621 (4.1s)
+[12/116] pass 1 tampered script__melbourne_sample_testamur_bach_mast_phd__pdf_future_date.pdf
+    likely_forged score=0.478 (6.1s)
+[13/116] pass 1 genuine  melbourne_sample_transcript.pdf
+    likely_forged score=0.317 (6.2s)
+[14/116] pass 1 tampered script__melbourne_sample_transcript__scan_paint_over_reprinted.pdf
+    likely_authentic score=0.816 (6.2s)
+[15/116] pass 1 genuine  monash_degree_template.pdf
+    inconclusive score=0.692 (4.1s)
+[16/116] pass 1 genuine  own_academic_transcript.pdf
+    likely_authentic score=0.841 (6.0s)
+[17/116] pass 1 tampered script__own_academic_transcript__pdf_edit_online.pdf
+    likely_forged score=0.412 (6.1s)
+[18/116] pass 1 genuine  rmit_sample_ahegs.pdf
+    likely_forged score=0.462 (6.1s)
+[19/116] pass 1 tampered script__rmit_sample_ahegs__pdf_edit_incremental.pdf
+    likely_forged score=0.491 (6.2s)
+[20/116] pass 1 genuine  rmit_sample_ahegs_general.pdf
+    inconclusive score=0.583 (6.1s)
+[21/116] pass 1 tampered script__rmit_sample_ahegs_general__pdf_institution_swap.pdf
+    inconclusive score=0.525 (4.0s)
+[22/116] pass 1 genuine  rmit_sample_statement_of_academic_completion.pdf
+    likely_authentic score=0.796 (6.0s)
+[23/116] pass 1 tampered script__rmit_sample_statement_of_academic_completion__pdf_future_date.pdf
+    inconclusive score=0.565 (6.0s)
+[24/116] pass 1 genuine  rmit_sample_statement_of_attainment.pdf
+    likely_authentic score=0.789 (6.1s)
+[25/116] pass 1 tampered script__rmit_sample_statement_of_attainment__pdf_edit_online.pdf
+    inconclusive score=0.556 (6.0s)
+[26/116] pass 1 genuine  rmit_sample_testamur.pdf
+    inconclusive score=0.579 (6.1s)
+[27/116] pass 1 genuine  rmit_sample_transcript.pdf
+    inconclusive score=0.586 (6.1s)
+[28/116] pass 1 tampered script__rmit_sample_transcript__pdf_institution_swap.pdf
+    likely_forged score=0.498 (6.1s)
+[29/116] pass 1 genuine  rmit_sample_ve_qualification_page3.pdf
+    likely_authentic score=0.738 (4.0s)
+[30/116] pass 1 tampered script__rmit_sample_ve_qualification_page3__pdf_future_date.pdf
+    inconclusive score=0.64 (6.1s)
+[31/116] pass 1 genuine  rmit_sample_ve_qualification_statement.pdf
+    likely_authentic score=0.825 (6.1s)
+[32/116] pass 1 tampered script__rmit_sample_ve_qualification_statement__pdf_edit_online.pdf
+    inconclusive score=0.562 (6.1s)
+[33/116] pass 1 genuine  rmit_ve_qualification_testamur.pdf
+    inconclusive score=0.637 (6.1s)
+[34/116] pass 1 tampered script__rmit_ve_qualification_testamur__pdf_edit_incremental.pdf
+    inconclusive score=0.695 (6.1s)
+[35/116] pass 1 genuine  swinburne_official_transcript_own.pdf
+    likely_authentic score=0.971 (6.2s)
+[36/116] pass 1 tampered script__swinburne_official_transcript_own__pdf_institution_swap.pdf
+    likely_authentic score=0.971 (6.1s)
+[37/116] pass 1 genuine  unisc_sample_ahegs.pdf
+    likely_authentic score=0.766 (18.4s)
+[38/116] pass 1 tampered script__unisc_sample_ahegs__scan_paint_over_reprinted.pdf
+    likely_authentic score=0.865 (16.1s)
+[39/116] pass 1 genuine  uwa_sample_ahegs_postgraduate.pdf
+    inconclusive score=0.679 (6.1s)
+[40/116] pass 1 tampered script__uwa_sample_ahegs_postgraduate__pdf_future_date.pdf
+    likely_forged score=0.493 (6.1s)
+[41/116] pass 1 genuine  uwa_sample_ahegs_undergraduate.pdf
+    inconclusive score=0.679 (6.1s)
+[42/116] pass 1 tampered script__uwa_sample_ahegs_undergraduate__pdf_edit_online.pdf
+    likely_forged score=0.27 (6.1s)
+[43/116] pass 1 genuine  uwa_sample_letter_of_enrolment_1.pdf
+    likely_authentic score=0.896 (6.0s)
+[44/116] pass 1 tampered script__uwa_sample_letter_of_enrolment_1__pdf_edit_incremental.pdf
+    likely_authentic score=0.78 (6.1s)
+[45/116] pass 1 genuine  uwa_sample_letter_of_enrolment_2.pdf
+    likely_authentic score=0.867 (4.0s)
+[46/116] pass 1 tampered script__uwa_sample_letter_of_enrolment_2__pdf_institution_swap.pdf
+    inconclusive score=0.554 (6.1s)
+[47/116] pass 1 genuine  uwa_sample_statement_of_academic_record.pdf
+    likely_authentic score=0.782 (6.0s)
+[48/116] pass 1 tampered script__uwa_sample_statement_of_academic_record__pdf_future_date.pdf
+    inconclusive score=0.552 (6.1s)
+[49/116] pass 1 genuine  uwa_sample_statement_of_qualification.pdf
+    likely_authentic score=0.753 (6.1s)
+[50/116] pass 1 tampered script__uwa_sample_statement_of_qualification__pdf_edit_online.pdf
+    inconclusive score=0.592 (6.1s)
+[51/116] pass 1 genuine  wa_tac_sample_testamur_soa_templates.pdf
+    likely_authentic score=0.758 (6.0s)
+[52/116] pass 1 tampered script__wa_tac_sample_testamur_soa_templates__pdf_edit_incremental.pdf
+    inconclusive score=0.63 (4.1s)
+[53/116] pass 1 genuine  melbourne_sample_ahegs_page4.jpg
+    likely_authentic score=0.797 (4.1s)
+[54/116] pass 1 tampered script__melbourne_sample_ahegs_page4__img_paint_over.jpg
+    likely_authentic score=0.79 (4.0s)
+[55/116] pass 1 genuine  melbourne_sample_testamur.jpg
+    likely_authentic score=0.956 (2.0s)
+[56/116] pass 1 tampered script__melbourne_sample_testamur__img_copy_move.jpg
+    likely_authentic score=0.796 (2.0s)
+[57/116] pass 1 genuine  melbourne_sample_testamur_bach_mast_phd.png
+    likely_authentic score=0.942 (2.0s)
+[58/116] pass 1 tampered script__melbourne_sample_testamur_bach_mast_phd__img_institution_swap.png
+    likely_authentic score=0.941 (2.0s)
+[59/116] pass 1 genuine  melbourne_sample_transcript_page2.jpg
+    likely_authentic score=0.87 (2.1s)
+[60/116] pass 1 tampered script__melbourne_sample_transcript_page2__img_future_date.jpg
+    likely_forged score=0.469 (2.0s)
+[61/116] pass 1 genuine  monash_degree_template.jpg
+    likely_forged score=0.251 (2.0s)
+[62/116] pass 1 genuine  monash_own_transcript.jpg
+    likely_forged score=0.491 (4.0s)
+[63/116] pass 1 tampered script__monash_own_transcript__img_copy_move.jpg
+    likely_forged score=0.229 (4.0s)
+[64/116] pass 1 genuine  rmit_sample-ahegs.jpeg
+    likely_authentic score=0.748 (2.0s)
+[65/116] pass 1 tampered script__rmit_sample-ahegs__img_institution_swap.jpeg
+    likely_forged score=0.314 (2.0s)
+[66/116] pass 1 genuine  rmit_sample-statement-of-attainment.jpeg
+    likely_authentic score=0.755 (2.0s)
+[67/116] pass 1 tampered script__rmit_sample-statement-of-attainment__img_future_date.jpeg
+    inconclusive score=0.546 (2.0s)
+[68/116] pass 1 genuine  rmit_sample-testamur-image.jpeg
+    likely_authentic score=0.723 (2.0s)
+[69/116] pass 1 tampered script__rmit_sample-testamur-image__img_paint_over.jpeg
+    likely_authentic score=0.723 (2.0s)
+[70/116] pass 1 genuine  rmit_sample-transcript-image.jpeg
+    likely_authentic score=0.722 (2.0s)
+[71/116] pass 1 tampered script__rmit_sample-transcript-image__img_copy_move.jpeg
+    likely_authentic score=0.721 (2.0s)
+[72/116] pass 1 genuine  rmit_sample_testamur_from_pdf.png
+    likely_forged score=0.04 (2.0s)
+[73/116] pass 1 tampered script__rmit_sample_testamur_from_pdf__img_institution_swap.png
+    likely_forged score=0.04 (2.0s)
+[74/116] pass 1 genuine  rmit_statement-of-academic-completion-sample.jpeg
+    inconclusive score=0.519 (2.0s)
+[75/116] pass 1 tampered script__rmit_statement-of-academic-completion-sample__img_future_date.jpeg
+    inconclusive score=0.625 (2.0s)
+[76/116] pass 1 genuine  rmit_ve-qualification-statement-competency-modules-page2.jpeg
+    likely_authentic score=0.812 (2.0s)
+[77/116] pass 1 tampered script__rmit_ve-qualification-statement-competency-modules-page2__img_paint_over.jpeg
+    likely_authentic score=0.792 (2.0s)
+[78/116] pass 1 genuine  rmit_ve-qualification-statement-page-1.jpeg
+    likely_authentic score=0.841 (2.0s)
+[79/116] pass 1 tampered script__rmit_ve-qualification-statement-page-1__img_copy_move.jpeg
+    likely_authentic score=0.803 (2.0s)
+[80/116] pass 1 genuine  rmit_ve-qualification-statement-testamur.jpeg
+    inconclusive score=0.504 (2.0s)
+[81/116] pass 1 tampered script__rmit_ve-qualification-statement-testamur__img_institution_swap.jpeg
+    likely_forged score=0.466 (2.0s)
+[82/116] pass 1 genuine  rmit_ve_testamur_from_pdf.png
+    likely_authentic score=0.867 (2.0s)
+[83/116] pass 1 tampered script__rmit_ve_testamur_from_pdf__img_future_date.png
+    inconclusive score=0.679 (2.1s)
+[84/116] pass 1 genuine  swinburne_official_transcript_own.jpg
+    likely_authentic score=0.8 (4.0s)
+[85/116] pass 1 tampered script__swinburne_official_transcript_own__img_paint_over.jpg
+    inconclusive score=0.533 (4.0s)
+[86/116] pass 1 genuine  unisc_sample_ahegs_page1.jpg
+    inconclusive score=0.536 (6.0s)
+[87/116] pass 1 tampered script__unisc_sample_ahegs_page1__img_copy_move.jpg
+    inconclusive score=0.673 (6.1s)
+[88/116] pass 1 genuine  unisc_sample_ahegs_page2.jpg
+    inconclusive score=0.537 (6.1s)
+[89/116] pass 1 tampered script__unisc_sample_ahegs_page2__img_institution_swap.jpg
+    inconclusive score=0.6 (6.1s)
+[90/116] pass 1 genuine  unisc_sample_ahegs_page3.jpg
+    inconclusive score=0.669 (6.0s)
+[91/116] pass 1 tampered script__unisc_sample_ahegs_page3__img_future_date.jpg
+    inconclusive score=0.6 (6.1s)
+[92/116] pass 1 genuine  unisc_sample_ahegs_page4.jpg
+    inconclusive score=0.668 (6.0s)
+[93/116] pass 1 tampered script__unisc_sample_ahegs_page4__img_paint_over.jpg
+    likely_forged score=0.34 (6.1s)
+[94/116] pass 1 genuine  uwa_sample_ahegs_postgraduate.png
+    likely_authentic score=0.834 (2.0s)
+[95/116] pass 1 tampered script__uwa_sample_ahegs_postgraduate__img_copy_move.png
+    likely_authentic score=0.834 (2.0s)
+[96/116] pass 1 genuine  uwa_sample_ahegs_undergraduate.png
+    likely_authentic score=0.78 (2.0s)
+[97/116] pass 1 tampered script__uwa_sample_ahegs_undergraduate__img_institution_swap.png
+    likely_authentic score=0.78 (2.0s)
+[98/116] pass 1 genuine  uwa_sample_statement_of_academic_record.png
+    likely_authentic score=0.966 (2.0s)
+[99/116] pass 1 tampered script__uwa_sample_statement_of_academic_record__img_future_date.png
+    inconclusive score=0.639 (2.0s)
+[100/116] pass 1 genuine  uwa_sample_statement_of_qualification.png
+    likely_authentic score=0.97 (2.0s)
+[101/116] pass 1 tampered script__uwa_sample_statement_of_qualification__img_paint_over.png
+    likely_authentic score=0.97 (2.0s)
+[102/116] pass 1 tampered hand__melbourne_sample_testamur__change-year-careful.jpg
+    likely_authentic score=0.799 (2.0s)
+[103/116] pass 1 tampered hand__melbourne_sample_transcript__change-grade-medium.pdf
+    likely_authentic score=0.776 (6.1s)
+[104/116] pass 1 tampered hand__monash_degree_template__edit-degree-crude.jpg
+    inconclusive score=0.607 (2.0s)
+[105/116] pass 1 tampered hand__monash_degree_template__ilovepdf-change-name-crude.pdf
+    likely_forged score=0.447 (6.1s)
+[106/116] pass 1 tampered hand__monash_own_transcript__change-grade-crude.jpg
+    likely_forged score=0.488 (4.0s)
+[107/116] pass 1 tampered hand__monash_own_transcript__tampered_paint_over.jpg
+    likely_forged score=0.491 (4.1s)
+[108/116] pass 1 tampered hand__monash_own_transcript__tampered_unzoomed.jpg
+    likely_forged score=0.49 (4.0s)
+[109/116] pass 1 tampered hand__own_academic_transcript__word-edit-medium.pdf
+    likely_authentic score=0.782 (6.1s)
+[110/116] pass 1 tampered hand__rmit_sample-transcript-image__change-grade-crude.jpg
+    likely_authentic score=0.721 (2.0s)
+[111/116] pass 1 tampered hand__rmit_sample_testamur__change-degree-crude.pdf
+    likely_forged score=0.462 (6.0s)
+[112/116] pass 1 tampered hand__swinburne_official_transcript_own__change-grade-medium.jpg
+    likely_authentic score=0.791 (4.0s)
+[113/116] pass 1 tampered hand__swinburne_official_transcript_own__ilovepdf-copy-grade-medium.pdf
+    likely_authentic score=0.796 (6.0s)
+[114/116] pass 1 tampered hand__swinburne_official_transcript_own__word-edit-medium.pdf
+    likely_authentic score=0.912 (6.1s)
+[115/116] pass 1 tampered hand__uwa_sample_ahegs_undergraduate__change-name-careful.jpg
+    inconclusive score=0.66 (2.1s)
+[116/116] pass 1 tampered hand__uwa_sample_statement_of_academic_record__word-wam-change-careful.pdf
+    likely_authentic score=0.828 (8.1s)

@@ -1,5 +1,6 @@
 import pytest
 
+from app.config import get_settings
 from app.pipeline.aggregator import Verdict, aggregate
 from app.pipeline.contracts import ModuleResult, ModuleStatus
 
@@ -40,9 +41,11 @@ def test_weights_renormalise_over_participating_modules():
     assert result.score == 1.0
     assert result.verdict is Verdict.LIKELY_AUTHENTIC
     assert sum(result.contributions.values()) == pytest.approx(1.0)
-    # ...and in the profile's own proportion: .35 vs .40 of a .75 total.
-    assert result.contributions["pdf_metadata"] == pytest.approx(0.35 / 0.75, abs=1e-4)
-    assert result.contributions["image_forensics"] == pytest.approx(0.40 / 0.75, abs=1e-4)
+    # ...and in the profile's own proportion between the two that ran.
+    w = get_settings().module_weights
+    total = w["pdf_metadata"] + w["image_forensics"]
+    assert result.contributions["pdf_metadata"] == pytest.approx(w["pdf_metadata"] / total, abs=1e-4)
+    assert result.contributions["image_forensics"] == pytest.approx(w["image_forensics"] / total, abs=1e-4)
 
 
 def test_banding_thresholds():

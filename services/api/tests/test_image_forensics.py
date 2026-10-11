@@ -126,44 +126,16 @@ async def test_end_to_end_with_an_untrained_checkpoint_produces_a_well_formed_re
             assert region.page == 1
 
 
-async def test_a_native_pdf_with_no_embedded_images_is_skipped_not_rasterised(
-    tmp_path, monkeypatch
-):
-    """A pure-vector page has no JPEG history for ELA - nothing to analyse."""
+@pytest.mark.parametrize("embed_image", [False, True])
+async def test_a_native_pdf_is_skipped_even_with_embedded_images(tmp_path, monkeypatch, embed_image):
+    """Edits to a native PDF live in its text layer, which ELA cannot see - so
+    the module steps aside rather than scoring logos and seals."""
     monkeypatch.setenv("ELA_MODEL_PATH", _untrained_checkpoint(tmp_path))
 
-    ctx, _rect = _native_pdf_context(tmp_path, embed_image=False)
+    ctx, _rect = _native_pdf_context(tmp_path, embed_image=embed_image)
     module = image_forensics.ImageForensicsModule()
     result = await module.run(ctx)
 
     assert result.status is ModuleStatus.SKIPPED
     assert result.score is None
-    assert "no raster content" in result.error
-
-
-async def test_a_native_pdf_analyses_only_its_embedded_image_with_a_correctly_placed_region(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setenv("ELA_MODEL_PATH", _untrained_checkpoint(tmp_path))
-    monkeypatch.setenv("ELA_INPUT_SIZE", "224")
-    # Cover the whole embedded image with "suspect" so a region is essentially
-    # guaranteed regardless of what an untrained/random CNN happens to output.
-    monkeypatch.setenv("ELA_CAM_THRESHOLD", "0.0")
-    monkeypatch.setenv("ELA_DECISION_THRESHOLD", "0.0")
-
-    ctx, rect = _native_pdf_context(tmp_path, embed_image=True)
-    module = image_forensics.ImageForensicsModule()
-    result = await module.run(ctx)
-
-    assert result.status is ModuleStatus.OK
-    assert len(result.findings) == 1
-    finding = result.findings[0]
-    assert finding.code == "IMAGE_FORENSICS_TAMPER_REGION"
-    assert len(finding.regions) >= 1
-
-    for region in finding.regions:
-        assert region.page == 1
-        # The region must land within the embedded image's own placement rect
-        # on the page, not the full page - that's the whole point of this path.
-        assert rect.x0 - 0.5 <= region.x0 <= region.x1 <= rect.x1 + 0.5
-        assert rect.y0 - 0.5 <= region.y0 <= region.y1 <= rect.y1 + 0.5
+    assert "native PDF" in result.error

@@ -29,7 +29,7 @@ from torch import nn
 from torch.utils.data import DataLoader, random_split
 
 from app.pipeline.modules.ela.cnn import ElaCNN
-from app.pipeline.modules.ela.dataset import CasiaElaDataset
+from app.pipeline.modules.ela.dataset import CasiaElaDataset, DocTamperPatchDataset
 
 DEFAULT_WEIGHTS_PATH = Path(__file__).resolve().parent / "weights" / "ela_cnn.pt"
 DEFAULT_MODEL_CARD_PATH = Path(__file__).resolve().parent / "weights" / "model_card.json"
@@ -74,8 +74,22 @@ def evaluate(model: ElaCNN, loader: DataLoader, device: torch.device) -> Metrics
 
 def train(args: argparse.Namespace) -> None:
     device = torch.device(args.device)
-    dataset = CasiaElaDataset(args.data_dir, quality=args.jpeg_quality, input_size=args.input_size)
-    train_set, val_set = _split(dataset, args.val_fraction, args.seed)
+    if args.dataset == "doctamper":
+        root = Path(args.data_dir)
+        train_set = DocTamperPatchDataset(
+            root / "DocTamper Training", args.jpeg_quality, args.input_size, limit=args.train_limit, seed=args.seed
+        )
+        val_set = DocTamperPatchDataset(
+            root / "DocTamper Testing", args.jpeg_quality, args.input_size,
+            limit=args.val_limit, deterministic=True, seed=args.seed,
+        )
+        dataset_info = {"name": "DocTamper (patch level)", "root": str(root)}
+        mode = "patch"
+    else:
+        dataset = CasiaElaDataset(args.data_dir, quality=args.jpeg_quality, input_size=args.input_size)
+        train_set, val_set = _split(dataset, args.val_fraction, args.seed)
+        dataset_info = {"name": "CASIA 2.0 (whole image)", "root": str(args.data_dir), "n_total": len(dataset)}
+        mode = "image"
 
     train_loader = DataLoader(
         train_set, batch_size=args.batch_size, shuffle=True, num_workers=args.workers
@@ -116,6 +130,7 @@ def train(args: argparse.Namespace) -> None:
                     "model_version": MODEL_VERSION,
                     "input_size": args.input_size,
                     "jpeg_quality": args.jpeg_quality,
+                    "mode": mode,
                 },
                 out_path,
             )
@@ -124,12 +139,8 @@ def train(args: argparse.Namespace) -> None:
     card = {
         "model_version": MODEL_VERSION,
         "trained_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "dataset": {
-            "root": str(args.data_dir),
-            "n_total": len(dataset),
-            "n_train": len(train_set),
-            "n_held_out": len(val_set),
-        },
+        "dataset": {**dataset_info, "n_train": len(train_set), "n_held_out": len(val_set)},
+        "mode": mode,
         "hyperparameters": {
             "epochs": args.epochs,
             "batch_size": args.batch_size,
@@ -151,7 +162,10 @@ def train(args: argparse.Namespace) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", required=True, help="CASIA 2.0 root (contains Au/ and Tp/)")
+    parser.add_argument("--data-dir", required=True, help="CASIA 2.0 root (Au/ + Tp/), or the DocTamper archive root")
+    parser.add_argument("--dataset", choices=["casia", "doctamper"], default="casia")
+    parser.add_argument("--train-limit", type=int, default=None, help="doctamper: use only this many training images")
+    parser.add_argument("--val-limit", type=int, default=4000, help="doctamper: validation images from the Testing split")
     parser.add_argument("--out", default=str(DEFAULT_WEIGHTS_PATH))
     parser.add_argument("--model-card", default=str(DEFAULT_MODEL_CARD_PATH))
     parser.add_argument("--epochs", type=int, default=12)

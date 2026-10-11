@@ -1,0 +1,72 @@
+[1/36] pass 1 tampered script__uwa_sample_ahegs_postgraduate__img_copy_move.png
+    likely_authentic score=0.834 (2.0s)
+[2/36] pass 1 genuine  rmit_sample-ahegs.jpeg
+    likely_authentic score=0.748 (2.0s)
+[3/36] pass 1 genuine  melbourne_sample_ahegs.pdf
+    likely_forged score=0.22 (17.3s)
+[4/36] pass 1 tampered script__unisc_sample_ahegs_page4__img_paint_over.jpg
+    likely_forged score=0.34 (6.0s)
+[5/36] pass 1 tampered script__melbourne_sample_transcript_page2__img_future_date.jpg
+    likely_forged score=0.469 (2.1s)
+[6/36] pass 1 tampered script__uwa_sample_statement_of_qualification__img_paint_over.png
+    likely_authentic score=0.97 (2.0s)
+[7/36] pass 1 genuine  rmit_statement-of-academic-completion-sample.jpeg
+    inconclusive score=0.519 (2.0s)
+[8/36] pass 1 tampered hand__monash_own_transcript__tampered_paint_over.jpg
+    likely_forged score=0.491 (4.0s)
+[9/36] pass 1 tampered hand__monash_own_transcript__change-grade-crude.jpg
+    likely_forged score=0.488 (4.0s)
+[10/36] pass 1 tampered hand__uwa_sample_ahegs_undergraduate__change-name-careful.jpg
+    inconclusive score=0.66 (2.0s)
+[11/36] pass 1 tampered script__rmit_ve-qualification-statement-competency-modules-page2__img_paint_over.jpeg
+    likely_authentic score=0.792 (2.0s)
+[12/36] pass 1 tampered script__melbourne_sample_ahegs_page4__img_paint_over.jpg
+    likely_authentic score=0.79 (4.0s)
+[13/36] pass 2 tampered script__uwa_sample_ahegs_postgraduate__img_copy_move.png
+    likely_authentic score=0.834 (2.0s)
+[14/36] pass 2 genuine  rmit_sample-ahegs.jpeg
+    likely_authentic score=0.748 (2.0s)
+[15/36] pass 2 genuine  melbourne_sample_ahegs.pdf
+    likely_forged score=0.22 (17.2s)
+[16/36] pass 2 tampered script__unisc_sample_ahegs_page4__img_paint_over.jpg
+    likely_forged score=0.34 (6.0s)
+[17/36] pass 2 tampered script__melbourne_sample_transcript_page2__img_future_date.jpg
+    likely_forged score=0.469 (2.0s)
+[18/36] pass 2 tampered script__uwa_sample_statement_of_qualification__img_paint_over.png
+    likely_authentic score=0.97 (2.0s)
+[19/36] pass 2 genuine  rmit_statement-of-academic-completion-sample.jpeg
+    inconclusive score=0.519 (2.0s)
+[20/36] pass 2 tampered hand__monash_own_transcript__tampered_paint_over.jpg
+    likely_forged score=0.491 (4.1s)
+[21/36] pass 2 tampered hand__monash_own_transcript__change-grade-crude.jpg
+    likely_forged score=0.488 (4.0s)
+[22/36] pass 2 tampered hand__uwa_sample_ahegs_undergraduate__change-name-careful.jpg
+    inconclusive score=0.66 (2.0s)
+[23/36] pass 2 tampered script__rmit_ve-qualification-statement-competency-modules-page2__img_paint_over.jpeg
+    likely_authentic score=0.792 (2.0s)
+[24/36] pass 2 tampered script__melbourne_sample_ahegs_page4__img_paint_over.jpg
+    likely_authentic score=0.79 (4.0s)
+[25/36] pass 3 tampered script__uwa_sample_ahegs_postgraduate__img_copy_move.png
+    likely_authentic score=0.834 (2.0s)
+[26/36] pass 3 genuine  rmit_sample-ahegs.jpeg
+    likely_authentic score=0.748 (2.0s)
+[27/36] pass 3 genuine  melbourne_sample_ahegs.pdf
+    likely_forged score=0.22 (17.4s)
+[28/36] pass 3 tampered script__unisc_sample_ahegs_page4__img_paint_over.jpg
+    likely_forged score=0.34 (6.0s)
+[29/36] pass 3 tampered script__melbourne_sample_transcript_page2__img_future_date.jpg
+    likely_forged score=0.469 (2.0s)
+[30/36] pass 3 tampered script__uwa_sample_statement_of_qualification__img_paint_over.png
+    likely_authentic score=0.97 (2.0s)
+[31/36] pass 3 genuine  rmit_statement-of-academic-completion-sample.jpeg
+    inconclusive score=0.519 (2.0s)
+[32/36] pass 3 tampered hand__monash_own_transcript__tampered_paint_over.jpg
+    likely_forged score=0.491 (4.0s)
+[33/36] pass 3 tampered hand__monash_own_transcript__change-grade-crude.jpg
+    likely_forged score=0.488 (4.0s)
+[34/36] pass 3 tampered hand__uwa_sample_ahegs_undergraduate__change-name-careful.jpg
+    inconclusive score=0.66 (2.0s)
+[35/36] pass 3 tampered script__rmit_ve-qualification-statement-competency-modules-page2__img_paint_over.jpeg
+    likely_authentic score=0.792 (2.0s)
+[36/36] pass 3 tampered script__melbourne_sample_ahegs_page4__img_paint_over.jpg
+    likely_authentic score=0.79 (4.0s)

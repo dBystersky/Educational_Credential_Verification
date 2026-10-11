@@ -9,6 +9,7 @@ from app.pipeline.ocr_nlp.fields import (
     current_utc_year,
     min_expected_duration_years,
 )
+from app.pipeline.ocr_nlp.grades import mark_grade_mismatches
 from app.pipeline.ocr_nlp.refdata import (
     FUZZY_MATCH_THRESHOLD,
     MILL_MATCH_THRESHOLD,
@@ -191,6 +192,25 @@ def run_rules(fields: ExtractedFields, words: list[WordSpan]) -> list[Finding]:
                     },
                 )
             )
+
+    mismatches = mark_grade_mismatches(words)
+    if mismatches:
+        shown = ", ".join(f"{m.mark} graded {m.grade} (expected {m.expected})" for m in mismatches[:3])
+        findings.append(
+            _finding(
+                "NLP_MARK_GRADE_MISMATCH",
+                "Mark and grade disagree",
+                f"{len(mismatches)} result row(s) have a mark outside the band for "
+                f"their grade: {shown}. Raising a mark or upgrading a grade without "
+                "changing the other is a common transcript edit.",
+                Severity.HIGH,
+                0.8,
+                regions=[w.box for m in mismatches for w in m.words],
+                evidence={"mismatches": [
+                    {"mark": m.mark, "grade": m.grade, "expected": m.expected} for m in mismatches
+                ]},
+            )
+        )
 
     # Diploma mills from full-text scan first (most reliable for OCR pages).
     for mill_name in fields.matched_mills:
